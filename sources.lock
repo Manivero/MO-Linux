@@ -14,6 +14,132 @@
 # Format: TOML-ish; one entry per source, fields explicit.
 #
 # Last verification run: 2026-10-30 (UTC+8).
+# Re-pin run: 2026-11-26 — linux 6.18.59 → 6.18.65 (owner preliminary approval
+# 2026-11-26; latest 6.18.y longterm per kernel.org/releases.json; tarball +
+# .tar.sign HEAD-checked HTTP 200). LFS 13.1-systemd live-book audit 2026-11-26:
+# all 14 pinned package versions and all 8 patches matched the book 1:1 at that
+# date; errata for 13.1-systemd: no current items; book MD5 sums captured for
+# S2 cross-check.
+# 2026-11-29 (owner requirement before final approval): HTTP 200 proves
+# availability, not authenticity — the kernel tarball is accepted in S2 only
+# after a mandatory GPG verification of linux-6.18.66.tar.sign against a trusted
+# fingerprint from https://www.kernel.org/category/signatures.html (see Notes
+# 1–2 and PHASE2_PLAN.md §2 S2). LFS Security Advisories for 13.1 were checked
+# (re-checked 2026-12-03): 9 advisories touch the original pinned entries
+# (glibc x3, openssl x2, python x3, kernel x1: sa-13.1-102, fixed since
+# 6.18.56 → covered by 6.18.66; sa-13.1-141 — covered as well:
+# CVE-2026-99591 fixed in the 6.18.y series since 6.18.64 (commit
+# 046f0b83f18c…, primary source Greg KH linux-cve-announce 2026-11-20;
+# ChangeLog-6.18.64; erratum rev. 5.1 — disposition: SECURITY_ADVISORIES.md §3); 18 advisories touch the 11
+# override entries (SECURITY_ADVISORIES.md §4). New advisories dated 2026-11-30
+# beyond the owner's list were checked: none affect other base-build entries
+# (BLFS-only: firefox, thunderbird, cryptsetup, gdm, screen, lxml, ImageMagick,
+# ntfs-3g — Phase 3+ scope).
+# 2026-11-29, second round — OWNER DECISIONS (implemented in this file):
+#   (1) Linux 6.18.65 LTS approved as the Phase 2 S5 baseline; SHA256, detached
+#       GPG signature, full-fingerprint check against the official kernel.org
+#       page, gpg --verify result and build log are mandatory; S2 re-checks the
+#       actuality of 6.18.y (releases.json) before download.
+#   (2) ADR-0001..0006 are NOT declared Accepted retroactively; agent records
+#       are not evidence of owner decisions; ADR-0006 stays Proposed (pending
+#       owner approval); the ADR-0008 Context sign-off claim is corrected (by
+#       separate permission; Status/Decision of ADR-0008 unchanged).
+#   (3) glibc patch upstream_fixes-1 → upstream_fixes-5: accepted as the PRIMARY
+#       CANDIDATE (entry below points at -5 under patches/lfs/development/;
+#       S2 verification: SHA256 at download, MD5 52a3369f796e8b47d085cd14338352a5
+#       per the development patches page, patch applies to the pinned glibc-2.44
+#       source, CVE coverage per SECURITY_ADVISORIES.md; procedure refined in
+#       feedback round 2 — see below: no sequential -1→-5 application). If any
+#       check fails → STOP, owner decision
+#       (fallback -1 leaves sa-13.1-101/-126 open — documented residual risk).
+#   (4) openssl 4.0.1 → 4.0.3: accepted as the CANDIDATE replacement (entry
+#       below; SHA256 pre-verified from two independent channels, recomputed at
+#       S2 after download; 13.1 book build instructions apply verbatim —
+#       chapter08/openssl.html commands are identical in the 13.1 and
+#       development books for the 4.x series, checked 2026-11-29).
+#   (5) python stays 3.14.7: NO bump to 3.14.8 until build reproducibility of
+#       the 3.14.8 + openssl 4.0.3 variant is proven at S4 (owner decision
+#       2026-11-29); 3.15.2 requires a separate architectural decision.
+#   (6) The eight book-only packages keep the 13.1 book versions at download
+#       time and are updated to the fixed versions at S2 as documented
+#       deviations with verification (mandatory-dependency packages must have a
+#       verified security solution before the base release) — per-package
+#       dispositions: SECURITY_ADVISORIES.md.
+# 2026-11-29, owner feedback round 2 (before final approval; implemented as
+# patch rev. 4):
+#   (1) glibc procedure fixed per owner's independent verification of the
+#       development book: upstream_fixes-1 is REPLACED by upstream_fixes-5 (no
+#       sequential application); -5 dry-runs on the CLEAN glibc-2.44 tree;
+#       glibc-fhs-1 checked separately; strict patch application required for
+#       glibc (no rejects AND no fuzz); patch origin + SHA256 recorded.
+#   (2) Development-book re-audit: the owner verified r13.1-42; the LIVE
+#       development snapshot is already r13.1-44-systemd (published 2026-11-28,
+#       fetched 2026-11-29); r13.1-42 pages return 404 (superseded). The
+#       r13.1-42 finding (glibc-fhs-1 + upstream_fixes-5, no -1) holds verbatim
+#       in r13.1-44 (chapter08/glibc.html). r13.1-44 is used ONLY as the source
+#       of updated security fixes and build instructions — the 13.1 stable
+#       baseline is NOT switched. Re-audit record: audit report SECTION 11.
+#   (3) Manifest coverage completed: the eight security-override packages are
+#       added below as full entries (name, exact version, canonical URL, book
+#       MD5 cross-check, SHA256 field, status, version_source, advisory_source);
+#       the remaining 64 chapter03 packages are manifest-controlled in
+#       sources-full.lock (generated from the live 13.1 chapter03 page).
+#       Coverage: 86/86 book packages + kernel tarball = 100% of the base-build
+#       download scope is manifest-controlled.
+#   (4) Advisory statuses use the four-level model REVIEWED / REMEDIATION
+#       PLANNED / BUILD VERIFIED / RELEASE APPROVED (SECURITY_ADVISORIES.md §7):
+#       having a record of a vulnerability does NOT mean it is already fixed.
+# 2026-12-03, owner feedback round 3 (rev. 4 reviewed, NOT yet approved; new
+# upstream information; implemented as patch rev. 5):
+#   (1) KERNEL RE-PIN 6.18.65 → 6.18.66 (owner instruction 2026-12-03; kernel
+#       policy and the 6.18.y branch choice UNCHANGED): kernel.org/releases.json
+#       re-checked 2026-12-03 — 6.18.66 is the latest 6.18.y (longterm,
+#       released 2026-11-30, iseol false); tarball + detached signature URLs
+#       updated (HEAD 200 on cdn.kernel.org and www.kernel.org, 2026-12-03);
+#       release announcement LWN 1110574. GPG procedure and provenance kept
+#       (full fingerprint check vs kernel.org signatures page, gpg --verify,
+#       build log); the S2 re-actualization rule is preserved (a 6.18.y newer
+#       than 6.18.66 → STOP, owner decision). sa-13.1-141 (book kernel line
+#       7.3.x, AMD IOMMU CVE-2026-99591): ERRATUM rev. 5.1 (2026-12-03) — the
+#       rev. 5 text ("the mitigation is NOT in ChangeLog-6.18.66 → documented
+#       residual risk") was WRONG and is withdrawn: CVE-2026-99591 is fixed in
+#       the 6.18.y series since 6.18.64 (commit 046f0b83f18c6313f63419517bb4185
+#       e3e0d1a6e; primary source Greg KH linux-cve-announce 2026-11-20;
+#       ChangeLog-6.18.64) → the pin 6.18.66 covers it; disposition REMEDIATION
+#       PLANNED (SECURITY_ADVISORIES.md §3); no kernel-line change.
+#   (2) Development book re-audit: the live snapshot is now r13.1-45-systemd
+#       (published 2026-11-30, fetched 2026-12-03). Baseline stays 13.1
+#       stable; r13.1-45 used ONLY as the source of security fixes and build
+#       instructions (owner rule). 12 packages changed r13.1-44 → r13.1-45;
+#       security-relevant: expat 2.11.0, libffi 3.8.2, pkgconf 3.0.11, shadow
+#       4.20.4 (+ the book kernel 7.3.6 — sa-13.1-141, out of our scope);
+#       non-security drift (flex, gawk, iana-etc, kmod, man-db, packaging,
+#       vim, zstd, book kernel) stays OUT of scope. glibc patch set in r13.1-45
+#       UNCHANGED: glibc-fhs-1 + upstream_fixes-5 (same MD5 52a3369f…);
+#       coreutils-i18n patch MD5 differs only because dev coreutils is 9.12
+#       (baseline 9.11 keeps the 13.1 patch); the Python-openssl_4 patch is
+#       gone from the dev page (dev python is 3.15.2) — the 13.1 patch stays
+#       for the S4-v variant. Build instructions of chapter08 are IDENTICAL
+#       between the 13.1 book and r13.1-45 for expat, libffi, pkgconf, shadow
+#       (command-block diff, 2026-12-03).
+#   (3) New security overrides added as full entries (see the override block
+#       below): libffi 3.8.2 (sa-13.1-140), pkgconf 3.0.11 (sa-13.1-142),
+#       shadow 4.20.4 (sa-13.1-143); the expat override is bumped
+#       2.10.0 → 2.11.0 (sa-13.1-139: CVE-2026-124317, CVE-2026-128241,
+#       CVE-2026-134703). All three packages are mandatory base-build entries
+#       and move from sources-full.lock to sources.lock (no duplicates).
+#   (4) Manifest coverage after this round: sources.lock = kernel + 14 original
+#       pins + 11 overrides (23 sources) + 8 patches = 34 entries;
+#       sources-full.lock = 60 entries. 25 + 60 = 85 of the 86 chapter03
+#       positions (the book kernel 7.1.8 is excluded by design — AUDIT-001)
+#       + the kernel slot (linux 6.18.66) = 100% of the base-build download
+#       scope is manifest-controlled.
+# Match counts vs the live 13.1 book after the decisions above: of the 14
+# original package pins, 13/14 match (openssl → 4.0.3 security candidate); the
+# 11 security-override entries deviate from the 13.1 book versions by design
+# (r13.1-44/r13.1-45 security versions); 7/8 patches match (glibc → -5 from
+# r13.1-44, re-confirmed in r13.1-45). All deviations are security decisions,
+# not silent bumps.
 
 # ============================================================================
 # Kernel
@@ -21,13 +147,13 @@
 
 [[sources]]
 name        = "linux"
-version     = "6.18.59"
-url         = "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.59.tar.xz"
-signature   = "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.59.tar.sign"
-signer      = "kernel.org release maintainer (Greg Kroah-Hartman for 6.x stable)"
-sign_status = "url-ok (PGP .tar.sign published by kernel.org)"
-sha256      = "UNVERIFIED"   # computed in Phase 2 after download
-status      = "url-ok"      # URL verified 2026-10-30 via HTTP HEAD: 200
+version     = "6.18.66"
+url         = "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.66.tar.xz"
+signature   = "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.66.tar.sign"
+signer      = "kernel.org release maintainer — trusted fingerprints (https://www.kernel.org/category/signatures.html): Greg Kroah-Hartman 647F 2865 4894 E3BD 4571 99BE 38DB BDC8 6092 693E, Sasha Levin E27E 5D8A 3403 A2EF 6687 3BBC DEA6 6FF7 9777 2CDC (stable); Linus Torvalds ABAF 11C6 5A29 70B1 30AB E3C4 79BE 3E43 0041 1886 (mainline)"
+sign_status = "url-ok; GPG verification MANDATORY in Phase 2 S2 (owner requirement 2026-11-29): SHA256, detached signature, full-fingerprint check vs https://www.kernel.org/category/signatures.html, gpg --verify result and build log; becomes gpg-ok only after «Good signature» from a trusted fingerprint; S2 also re-checks the actuality of 6.18.y via kernel.org/releases.json before download (owner requirement 2026-11-29; preserved in the 2026-12-03 re-pin) — a release newer than 6.18.66 → STOP, owner decision"
+sha256      = "UNVERIFIED"   # computed in Phase 2 S2 after the GPG check succeeds
+status      = "url-ok"      # re-pin 6.18.65 → 6.18.66 (owner instruction 2026-12-03): kernel.org/releases.json checked 2026-12-03 — 6.18.66 is the latest 6.18.y, moniker longterm, iseol false, released 2026-11-30; tar.xz + tar.sign verified by HTTP HEAD 200 on cdn.kernel.org and www.kernel.org (2026-12-03); release announcement LWN https://lwn.net/Articles/1110574/; 6.18.65 tarball remains downloadable as fallback; kernel policy/branch choice 6.18.y unchanged (ADR-0006 Proposed, pending owner approval)
 license     = "GPL-2.0-only WITH Linux-syscall-note"
 purpose     = "Project baseline kernel per ADR-0006"
 
@@ -67,10 +193,120 @@ name = "texinfo";    version = "7.3";    url = "https://ftpmirror.gnu.org/texinf
 name = "perl";       version = "5.44.0"; url = "https://www.cpan.org/src/5.0/perl-5.44.0.tar.xz"; sha256 = "UNVERIFIED"; license = "GPL-1.0+ or Artistic";
 [[sources]]
 name = "python";     version = "3.14.7"; url = "https://www.python.org/ftp/python/3.14.7/Python-3.14.7.tar.xz"; sha256 = "UNVERIFIED"; license = "PSF-2.0";
+# status (owner decision 2026-11-29): pinned at 3.14.7 — NO bump to 3.14.8 until
+# the S4 variant (Python 3.14.8 + openssl 4.0.3) proves build reproducibility;
+# python 3.15.2 requires a separate architectural decision. Residual risks
+# sa-13.1-044 (Critical) and sa-13.1-088/-089 (Medium) are documented in
+# SECURITY_ADVISORIES.md — not left without a documented disposition.
 [[sources]]
-name = "openssl";    version = "4.0.1"; url = "https://github.com/openssl/openssl/releases/download/openssl-4.0.1/openssl-4.0.1.tar.gz"; sha256 = "UNVERIFIED"; license = "Apache-2.0";
+name = "openssl";    version = "4.0.3"; url = "https://github.com/openssl/openssl/releases/download/openssl-4.0.3/openssl-4.0.3.tar.gz"; sha256 = "325b5c806167c13b40b1ffeadfe0248197c00eccc4cf123ec1e28d2d2fd216d9"; license = "Apache-2.0";
+# status: candidate replacement for 4.0.1 (owner decision 2026-11-29). SHA256
+# pre-verified 2026-11-29 from two independent channels (GitHub release asset
+# .sha256 and openssl.org .sha256 — identical files); recomputed and re-checked
+# at S2 after download (status → verified). 13.1 book build instructions apply
+# verbatim: chapter08/openssl.html command blocks are identical in the 13.1
+# (4.0.1) and development (4.1.0) books for the 4.x series (checked 2026-11-29:
+# ./config --prefix=/usr --openssldir=/etc/ssl --libdir=lib shared zlib-dynamic;
+# make; make test; make INSTALL_LIBS= MANSUFFIX=ssl install). Compatibility:
+# Python-3.14.7-openssl_4-1.patch stays (python pin unchanged); other openssl
+# consumers of the base build (wget etc.) — verified during S4.
 [[sources]]
 name = "grub";       version = "2.14";   url = "https://ftpmirror.gnu.org/grub/grub-2.14.tar.xz"; sha256 = "UNVERIFIED"; license = "GPL-3.0+";
+
+# ============================================================================
+# Security-override entries (owner feedback round 2, 2026-11-29; extended in
+# round 3, 2026-12-03): the ELEVEN book packages with LFS security advisories
+# that are part of the mandatory base build. Each must have a manifest-
+# controlled name, exact version, canonical URL, book MD5 cross-check, SHA256
+# field (filled at S2), status and provenance — per SECURITY_ADVISORIES.md §4.
+# Versions are the LFS development-book chapter03 values (r13.1-44 for the
+# round-2 eight, r13.1-45 for expat/libffi/pkgconf/shadow; the development
+# book is used ONLY as the source of updated security fixes and build
+# instructions; the 13.1 stable baseline is NOT switched). The 13.1 book
+# versions they replace: expat 2.8.3, pcre2 10.47, util-linux 2.42.2,
+# vim 9.2.1025, zlib 1.3.2, patch 2.8, xz 5.8.3, dbus 1.16.2, libffi 3.8.0,
+# pkgconf 3.0.5, shadow 4.20.2. The remaining 60 book packages are
+# manifest-controlled in sources-full.lock; together the two files cover 100%
+# of the LFS 13.1 base-build download scope (85/86 chapter03 packages + the
+# kernel slot; the book kernel 7.1.8 is excluded by design — AUDIT-001).
+# ============================================================================
+
+[[sources]]
+name = "expat";       version = "2.11.0";  url = "https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.xz"; sha256 = "UNVERIFIED"; license = "MIT";
+md5 = "90d463c3335cb0450fd31a8ecad50d1c"          # cross-check vs LFS r13.1-45 chapter03 page (computed again at S2)
+version_source = "LFS r13.1-45-systemd chapter03/packages.html (security override; was 2.10.0 per r13.1-44; 13.1 book: 2.8.3)"
+advisory_source = "sa-13.1-022, -045, -064, -103, -139 — SECURITY_ADVISORIES.md §4; sa-13.1-139 (2026-11-30): CVE-2026-124317, CVE-2026-128241, CVE-2026-134703 (UTF-16 surrogates, xmlwf -d symlink, unknown-encoding overread)"
+status = "security override (owner-approved round 2 2026-11-29 for 2.10.0; bumped to 2.11.0 by owner instruction round 3 2026-12-03); download at S2; status → verified after MD5+SHA256 check"
+
+[[sources]]
+name = "pcre2";       version = "10.49";   url = "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.bz2"; sha256 = "UNVERIFIED"; license = "BSD-3-Clause (PCRE2)"
+md5 = "7b8509249cbd23ea76b6437bcce9be94"
+version_source = "LFS r13.1-44-systemd chapter03/packages.html (security override; 13.1 book: 10.47)"
+advisory_source = "sa-13.1-023, -047 — SECURITY_ADVISORIES.md §4"
+status = "security override (owner-approved 2026-11-29); download at S2; status → verified after MD5+SHA256 check"
+
+[[sources]]
+name = "util-linux";  version = "2.42.4";  url = "https://www.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-2.42.4.tar.xz"; sha256 = "UNVERIFIED"; license = "GPL-2.0+"
+md5 = "0d25a2070c56b1f9f0b5a0ac6b29135a"
+version_source = "LFS r13.1-44-systemd chapter03/packages.html (security override; 13.1 book: 2.42.2)"
+advisory_source = "sa-13.1-048 — SECURITY_ADVISORIES.md §4"
+status = "security override (owner-approved 2026-11-29); download at S2; status → verified after MD5+SHA256 check"
+
+[[sources]]
+name = "vim";         version = "9.2.1351"; url = "https://github.com/vim/vim/archive/v9.2.1351/vim-9.2.1351.tar.gz"; sha256 = "UNVERIFIED"; license = "Vim"
+md5 = "4112cc60ba7aebb5e73da643ccdea7fd"
+version_source = "LFS r13.1-44-systemd chapter03/packages.html (security override; 13.1 book: 9.2.1025)"
+advisory_source = "sa-13.1-065, -086, -110 (fix level 9.2.1346; dev book carries 9.2.1351) — SECURITY_ADVISORIES.md §4"
+status = "security override (owner-approved 2026-11-29); download at S2; note: GitHub archive of tag — MD5 must match the r13.1-44 page, else STOP and use the LFS fallback mirror (anduin.linuxfromscratch.org)"
+
+[[sources]]
+name = "zlib";        version = "1.4";     url = "https://zlib.net/fossils/zlib-1.4.tar.gz"; sha256 = "UNVERIFIED"; license = "Zlib"
+md5 = "5fdf67d2dbb1a155593ef68a32197df6"
+version_source = "LFS r13.1-44-systemd chapter03/packages.html (security override; 13.1 book: 1.3.2)"
+advisory_source = "sa-13.1-104 — SECURITY_ADVISORIES.md §4"
+status = "security override (owner-approved 2026-11-29); download at S2; status → verified after MD5+SHA256 check"
+
+[[sources]]
+name = "patch";       version = "2.8.1";   url = "https://ftpmirror.gnu.org/patch/patch-2.8.1.tar.xz"; sha256 = "UNVERIFIED"; license = "GPL-3.0+"
+md5 = "385458c8de6334c36b56ce7fd198411c"
+version_source = "LFS r13.1-44-systemd chapter03/packages.html (security override; 13.1 book: 2.8)"
+advisory_source = "sa-13.1-087 — SECURITY_ADVISORIES.md §4"
+status = "security override (owner-approved 2026-11-29); download at S2; status → verified after MD5+SHA256 check"
+
+[[sources]]
+name = "xz";          version = "5.8.4";   url = "https://github.com//tukaani-project/xz/releases/download/v5.8.4/xz-5.8.4.tar.xz"; sha256 = "UNVERIFIED"; license = "0BSD";
+md5 = "8b2f092ad33e560bc04ffdbe3101daa7"
+version_source = "LFS r13.1-44-systemd chapter03/packages.html (security override; 13.1 book: 5.8.3)"
+advisory_source = "sa-13.1-024 — SECURITY_ADVISORIES.md §4"
+status = "security override (owner-approved 2026-11-29); download at S2; the URL double slash is verbatim from the book page; status → verified after MD5+SHA256 check"
+
+[[sources]]
+name = "dbus";        version = "1.16.4";  url = "https://dbus.freedesktop.org/releases/dbus/dbus-1.16.4.tar.xz"; sha256 = "UNVERIFIED"; license = "AFL-2.1 or GPL-2.0+"
+md5 = "b7ed0057777e1aa1bca3348e1aaeedb2"
+version_source = "LFS r13.1-44-systemd chapter03/packages.html (security override; 13.1 book: 1.16.2)"
+advisory_source = "sa-13.1-123 — SECURITY_ADVISORIES.md §4"
+status = "security override (owner-approved 2026-11-29); download at S2; hard Xfce dependency (ADR-0004); status → verified after MD5+SHA256 check"
+
+[[sources]]
+name = "libffi";      version = "3.8.2";   url = "https://github.com/libffi/libffi/releases/download/v3.8.2/libffi-3.8.2.tar.gz"; sha256 = "UNVERIFIED"; license = "MIT"
+md5 = "dc4caa3794ac519cd8b15aee40fd74b0"          # cross-check vs LFS r13.1-45 chapter03 page (computed again at S2)
+version_source = "LFS r13.1-45-systemd chapter03/packages.html (security override; 13.1 book: 3.8.0)"
+advisory_source = "sa-13.1-140 (2026-11-30, Low: 17 vulnerabilities — argument/return-value handling, static trampolines child-write; GHSA-rwpw-56v4-44r3, qpm4-52vm-3xff, j4q2-5r23-67rj, 76jh-g582-v8x4, 7qx4-vhpx-x6qm on x86-64; CVEs not yet assigned) — SECURITY_ADVISORIES.md §4"
+status = "security override (owner instruction round 3, 2026-12-03); download at S2; status → verified after MD5+SHA256 check"
+
+[[sources]]
+name = "pkgconf";     version = "3.0.11";  url = "https://distfiles.ariadne.space/pkgconf/pkgconf-3.0.11.tar.xz"; sha256 = "UNVERIFIED"; license = "ISC"
+md5 = "d5c53daae80ef33dd46108af84f65e0a"          # cross-check vs LFS r13.1-45 chapter03 page (computed again at S2)
+version_source = "LFS r13.1-45-systemd chapter03/packages.html (security override; 13.1 book: 3.0.5)"
+advisory_source = "sa-13.1-142 (2026-11-30, Low: crafted pc(5) file — self-requiring package → infinite recursion GHSA-qcp5-98c5-hvh7, self-redefined variable → exponential memory growth GHSA-fr7f-m8jv-4qcm; DoS only; CVEs not yet assigned) — SECURITY_ADVISORIES.md §4"
+status = "security override (owner instruction round 3, 2026-12-03); download at S2; status → verified after MD5+SHA256 check"
+
+[[sources]]
+name = "shadow";      version = "4.20.4";  url = "https://github.com/shadow-maint/shadow/releases/download/4.20.4/shadow-4.20.4.tar.xz"; sha256 = "UNVERIFIED"; license = "BSD-3-Clause"
+md5 = "afcc4fb5b6ddce28ba20fc7df480670b"          # cross-check vs LFS r13.1-45 chapter03 page (computed again at S2)
+version_source = "LFS r13.1-45-systemd chapter03/packages.html (security override; 13.1 book: 4.20.2)"
+advisory_source = "sa-13.1-143 (2026-11-30, Medium: setuid newuidmap/newgidmap symlink+bind-mount redirection via openat2(2) hardening; CVE not assigned) — SECURITY_ADVISORIES.md §4"
+status = "security override (owner instruction round 3, 2026-12-03); download at S2; note: fd:N process-spec support REMOVED upstream — check chapter08/shadow.html instructions at S2 (13.1 and r13.1-45 command blocks identical, verified 2026-12-03); status → verified after MD5+SHA256 check"
 
 # ============================================================================
 # LFS 13.1-systemd patches referenced from chapter 3 patches page:
@@ -84,7 +320,37 @@ name = "coreutils-i18n";          version = "9.11";  url = "https://www.linuxfro
 [[patches]]
 name = "expect-gcc15";            version = "5.45.4"; url = "https://www.linuxfromscratch.org/patches/lfs/13.1/expect-5.45.4-gcc15-1.patch"; sha256 = "UNVERIFIED";
 [[patches]]
-name = "glibc-upstream_fixes";    version = "2.44";   url = "https://www.linuxfromscratch.org/patches/lfs/13.1/glibc-2.44-upstream_fixes-1.patch"; sha256 = "UNVERIFIED";
+name = "glibc-upstream_fixes";    version = "2.44";   url = "https://www.linuxfromscratch.org/patches/lfs/development/glibc-2.44-upstream_fixes-5.patch"; sha256 = "UNVERIFIED";
+# status: PRIMARY CANDIDATE (owner decision 2026-11-29, procedure fixed 2026-11-29
+# by owner feedback round 2) replacing the 13.1 book patch
+# glibc-2.44-upstream_fixes-1.patch. -5 is not published under 13.1/ (404);
+# HEAD 200, 450606 B, MD5 52a3369f796e8b47d085cd14338352a5 per the development
+# patches page. Upstream book procedure (r13.1-42 verified by the owner
+# independently; confirmed verbatim in the live r13.1-44-systemd, chapter08
+# glibc.html, fetched 2026-11-28; re-confirmed in r13.1-45-systemd, fetched
+# 2026-12-03: same patch pair — glibc-fhs-1 (MD5 9a5997c3…) and
+# upstream_fixes-5 (MD5 52a3369f…), same application order): apply
+# glibc-fhs-1.patch first, then
+# upstream_fixes-5.patch; upstream_fixes-1 is REPLACED by -5 — NO sequential
+# -1 -> -5 application. S2 gates (SECURITY_ADVISORIES.md §3):
+#   1. SHA256 computed at download; MD5 52a3369f… vs the r13.1-44 patches page;
+#      origin recorded: URL + book revision + page MD5 + computed SHA256 in
+#      /mnt/lfs/build-logs/S2/ and here.
+#   2. patch --dry-run -p1 -i …upstream_fixes-5.patch on the CLEAN glibc-2.44
+#      tree (never on top of -1).
+#   3. glibc-fhs-1.patch checked separately (dry-run on the clean tree; applied
+#      first, then -5 — dry-run of -5 over the fhs-applied tree must also be
+#      reject-free, matching the book order).
+#   4. Strict patch application is REQUIRED for glibc: no rejects AND no fuzz
+#      (fuzz = context offset, a mismatch signal); any fuzz → STOP, owner
+#      decision.
+#   5. CVE coverage confirmed per sa-13.1-043/-101/-126 (book text: -5 fixes
+#      "nine security vulnerabilities" + tanh(3) crash + gnulib hang + parallel
+#      make fixes — r13.1-44 chapter08).
+# Build commands of chapter08/glibc.html are identical in the 13.1 and r13.1-44
+# books (5 commands; only the patch file name differs — checked 2026-11-29).
+# Any failed gate → STOP, owner decision (fallback -1 leaves sa-13.1-101/-126
+# open — documented residual risk, not an automatic choice).
 [[patches]]
 name = "glibc-fhs";                version = "1";      url = "https://www.linuxfromscratch.org/patches/lfs/13.1/glibc-fhs-1.patch"; sha256 = "UNVERIFIED";
 [[patches]]
@@ -98,11 +364,22 @@ name = "tar-acl_fix";              version = "1.35";   url = "https://www.linuxf
 # Notes
 # ============================================================================
 #
-# 1. The kernel tarball URL is reachable; we will compute its SHA256 in Phase 2
-#    by actually downloading it.
-# 2. PGP signature verification for the kernel uses the .tar.sign file (the
-#    .tar.xz is built deterministically from the .tar; we verify .tar.sign
-#    against the .tar, then compute .tar.xz's sha256 locally).
+# 1. The kernel tarball URL is reachable; we compute its SHA256 in Phase 2 S2
+#    by actually downloading it — but only after the GPG check in Note 2 has
+#    passed. An archive whose signature is missing, BAD, or made by an
+#    unexpected signer is deleted and S2 stops.
+# 2. PGP signature verification for the kernel (mandatory, PHASE2_PLAN.md §2 S2):
+#    fetch linux-6.18.65.tar.sign together with linux-6.18.65.tar.xz; take the
+#    trusted fingerprint from https://www.kernel.org/category/signatures.html
+#    (Greg Kroah-Hartman 647F 2865 4894 E3BD 4571 99BE 38DB BDC8 6092 693E or
+#    Sasha Levin E27E 5D8A 3403 A2EF 6687 3BBC DEA6 6FF7 9777 2CDC for stable
+#    releases); gpg --locate-keys <signer>; gpg --fingerprint must equal the
+#    trusted value; the .tar.sign is made over the uncompressed .tar (never over
+#    .tar.xz), so verify with: xz -cd linux-6.18.65.tar.xz | gpg --verify
+#    linux-6.18.65.tar.sign -  → «Good signature» required (the warning «This
+#    key is not certified with a trusted signature!» is expected — trust comes
+#    from the fingerprint comparison). Then sha256sum linux-6.18.65.tar.xz is
+#    recorded above and the whole output goes to /mnt/lfs/build-logs/S2/.
 # 3. The LFS book itself does not publish a single machine-readable manifest of
 #    source checksums. Per-package checksums are listed individually on each
 #    package's download page. Our Phase 2 download script will fetch each URL
@@ -113,3 +390,14 @@ name = "tar-acl_fix";              version = "1.35";   url = "https://www.linuxf
 #    (the Phase 0 sources-verify run reported FAIL for ftpmirror URLs in
 #    one such environment). The Phase 2 download script will fall back to
 #    `https://mirrors.kernel.org/gnu/` if the primary mirror fails.
+# 6. LFS Security Advisories (https://www.linuxfromscratch.org/advisories/,
+#    release 13.1, checked 2026-11-29): 23 advisories touch LFS ch.3 packages,
+#    9 of them touch pins in this file. Owner decisions 2026-11-29 (second
+#    round): glibc patch -5 and openssl 4.0.3 are accepted as candidates and
+#    pointed to above; python stays 3.14.7 until the S4 reproducibility variant
+#    (3.14.8 + openssl 4.0.3) succeeds; the eight book-only packages are
+#    updated at S2 as documented deviations. Every advisory has a documented
+#    disposition — pins: §3 of SECURITY_ADVISORIES.md; book-only packages:
+#    §4 of SECURITY_ADVISORIES.md. S2 re-fetches the advisories page before the
+#    download; BLFS advisories are reviewed when BLFS packages get pinned
+#    (Phase 3+).

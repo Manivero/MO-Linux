@@ -1,0 +1,399 @@
+# sources-full.lock — manifest for the remaining LFS 13.1-systemd chapter03
+# download scope (packages not individually pinned in sources.lock).
+#
+# Architecture (owner feedback round 2, 2026-11-29; extended round 3,
+# 2026-12-03): sources.lock deliberately holds the owner-controlled subset —
+# Phase 0 pins, the 11 security-override packages and the 8 patches — because
+# those versions change only by owner decision. This file covers the REST of
+# the base-build download scope verbatim from the live LFS 13.1-systemd
+# chapter03/packages.html (re-fetched 2026-12-03): name, exact version, canonical
+# URL and MD5 are the book values; sha256 is filled at S2 after download. The
+# two manifests together cover 100% of the base-build sources:
+#   25 book packages in sources.lock (14 pins + 11 security overrides)
+# + 60 book packages here
+# = 85 of the 86 chapter03 positions + the separate kernel slot (sources.lock
+#   linux 6.18.66; the book kernel 7.1.8 is excluded by design — project
+#   divergence AUDIT-001).
+#
+# Non-security version drift in the development book r13.1-45-systemd
+# (published 2026-11-30, fetched 2026-12-03; r13.1-44 was published
+# 2026-11-28) is OUT OF SCOPE for Phase 2 — the 13.1 stable baseline stays;
+# the development book is used only for security fixes and build
+# instructions (owner rule, rounds 2–3). The round-3 security moves (expat
+# 2.11.0, libffi 3.8.2, pkgconf 3.0.11, shadow 4.20.4) are pinned as override
+# entries in sources.lock, so they are NOT duplicated here. At S2 the
+# advisories page is re-fetched; a new advisory for any entry here →
+# SECURITY_ADVISORIES.md disposition + owner decision before download.
+#
+# Provenance: generated 2026-11-29, regenerated 2026-12-03 by
+# scripts/gen_sources_full.py (agent workspace) from the live 13.1 chapter03
+# page; MD5 = the book page value and serves as the S2 cross-check;
+# sha256 = computed at download.
+#
+# Status legend (same discipline as sources.lock):
+#   planned   — download at S2; MD5 cross-check mandatory; sha256 = UNVERIFIED
+#   verified  — downloaded; MD5 matched the book page; sha256 computed and
+#               recorded in build logs and this file
+#
+# Entry count: 60.
+[[sources]]
+name = "acl";    version = "2.4.0";  url = "https://download.savannah.gnu.org/releases/acl/acl-2.4.0.tar.xz"; md5 = "e289f370161698a96f50b2a3fdadf411"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "attr";    version = "2.6.0";  url = "https://download.savannah.gnu.org/releases/attr/attr-2.6.0.tar.gz"; md5 = "910a09c3ae0a211569d180586371cf7e"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "autoconf";    version = "2.73";  url = "https://ftpmirror.gnu.org/autoconf/autoconf-2.73.tar.xz"; md5 = "9cbad9a116ef845bafeed8e7bc771bf4"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "automake";    version = "1.18.1";  url = "https://ftpmirror.gnu.org/automake/automake-1.18.1.tar.xz"; md5 = "cea31dbf1120f890cbf2a3032cfb9a68"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "bc";    version = "7.0.3";  url = "https://github.com/gavinhoward/bc/releases/download/7.0.3/bc-7.0.3.tar.xz"; md5 = "ad4db5a0eb4fdbb3f6813be4b6b3da74"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "bzip2";    version = "1.0.8";  url = "https://www.sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz"; md5 = "67e051268d0c475ea773822f7500d0e5"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "dejagnu";    version = "1.6.3";  url = "https://ftpmirror.gnu.org/dejagnu/dejagnu-1.6.3.tar.gz"; md5 = "68c5208c58236eba447d7d6d1326b821"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "diffutils";    version = "3.12";  url = "https://ftpmirror.gnu.org/diffutils/diffutils-3.12.tar.xz"; md5 = "d1b18b20868fb561f77861cd90b05de4"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "e2fsprogs";    version = "1.47.4";  url = "https://downloads.sourceforge.net/project/e2fsprogs/e2fsprogs/v1.47.4/e2fsprogs-1.47.4.tar.gz"; md5 = "733a93bc688314834ff2d10530ff4dc4"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "elfutils";    version = "0.195";  url = "https://sourceware.org/ftp/elfutils/0.195/elfutils-0.195.tar.bz2"; md5 = "3e8ef51c43beceddbbb74879549cf72c"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "expect";    version = "5.45.4";  url = "https://prdownloads.sourceforge.net/expect/expect5.45.4.tar.gz"; md5 = "00fce8de158422f5ccd2666512329bd2"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "file";    version = "5.48";  url = "https://astron.com/pub/file/file-5.48.tar.gz"; md5 = "423686e97f731d8c24e9cd1a22b03dec"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "findutils";    version = "4.11.0";  url = "https://ftpmirror.gnu.org/findutils/findutils-4.11.0.tar.xz"; md5 = "512c6875ed84034dca240c4bc9380b96"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "flex";    version = "2.6.4";  url = "https://github.com/westes/flex/releases/download/v2.6.4/flex-2.6.4.tar.gz"; md5 = "2882e3179748cc9f9c23ec593d6adc8d"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "flit-core";    version = "4.0.2";  url = "https://pypi.org/packages/source/f/flit-core/flit_core-4.0.2.tar.gz"; md5 = "89ebb783230fc8db6c1d2a39644b7085"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "gdbm";    version = "1.26";  url = "https://ftpmirror.gnu.org/gdbm/gdbm-1.26.tar.gz"; md5 = "aaa600665bc89e2febb3c7bd90679115"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "gettext";    version = "1.0";  url = "https://ftpmirror.gnu.org/gettext/gettext-1.0.tar.xz"; md5 = "dc8b2911535929cec1e263706b0a13a1"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "gmp";    version = "6.3.0";  url = "https://ftpmirror.gnu.org/gmp/gmp-6.3.0.tar.xz"; md5 = "956dc04e864001a9c22429f761f2c283"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "gperf";    version = "3.3";  url = "https://ftpmirror.gnu.org/gperf/gperf-3.3.tar.gz"; md5 = "31753b021ea78a21f154bf9eecb8b079"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "grep";    version = "3.12";  url = "https://ftpmirror.gnu.org/grep/grep-3.12.tar.xz"; md5 = "5d9301ed9d209c4a88c8d3a6fd08b9ac"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "groff";    version = "1.24.1";  url = "https://ftpmirror.gnu.org/groff/groff-1.24.1.tar.gz"; md5 = "d9d996af3d05ebab934380be708ea584"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "gzip";    version = "1.14";  url = "https://ftpmirror.gnu.org/gzip/gzip-1.14.tar.xz"; md5 = "4bf5a10f287501ee8e8ebe00ef62b2c2"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "iana-etc";    version = "20260805";  url = "https://github.com/Mic92/iana-etc/releases/download/20260805/iana-etc-20260805.tar.gz"; md5 = "f6d2619cfac3a68f91392e28fe4067c3"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "inetutils";    version = "2.8";  url = "https://ftpmirror.gnu.org/inetutils/inetutils-2.8.tar.gz"; md5 = "f0f9ad13045a67da9c882148f9efae6b"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "iproute2";    version = "7.1.0";  url = "https://www.kernel.org/pub/linux/utils/net/iproute2/iproute2-7.1.0.tar.xz"; md5 = "4f322144fb9a0877c5f9ef71b2f11180"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "jinja2";    version = "3.1.6";  url = "https://pypi.org/packages/source/J/Jinja2/jinja2-3.1.6.tar.gz"; md5 = "66d4c25ff43d1deaf9637ccda523dec8"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "kbd";    version = "2.10.0";  url = "https://www.kernel.org/pub/linux/utils/kbd/kbd-2.10.0.tar.xz"; md5 = "77ff950dfa4c34fdf41125547bfa831a"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "kmod";    version = "34.2";  url = "https://www.kernel.org/pub/linux/utils/kernel/kmod/kmod-34.2.tar.xz"; md5 = "36f2cc483745e81ede3406fa55e1065a"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "less";    version = "704";  url = "https://www.greenwoodsoftware.com/less/less-704.tar.gz"; md5 = "c4c9eea5b1862783b078c67ca67c9185"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "libcap";    version = "2.78";  url = "https://www.kernel.org/pub/linux/libs/security/linux-privs/libcap2/libcap-2.78.tar.xz"; md5 = "0ff11419aa4813c0a0f84fe67bf3b39e"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "libpipeline";    version = "1.5.8";  url = "https://download.savannah.gnu.org/releases/libpipeline/libpipeline-1.5.8.tar.gz"; md5 = "17ac6969b2015386bcb5d278a08a40b5"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "libtool";    version = "2.6.2";  url = "https://ftpmirror.gnu.org/libtool/libtool-2.6.2.tar.xz"; md5 = "87743862e6cabfb9e76651bc64e31e5c"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "libxcrypt";    version = "4.5.2";  url = "https://github.com/besser82/libxcrypt/releases/download/v4.5.2/libxcrypt-4.5.2.tar.xz"; md5 = "25e888919ddcd153a07daa95224fa436"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "lz4";    version = "1.10.0";  url = "https://github.com/lz4/lz4/releases/download/v1.10.0/lz4-1.10.0.tar.gz"; md5 = "dead9f5f1966d9ae56e1e32761e4e675"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "m4";    version = "1.4.21";  url = "https://ftpmirror.gnu.org/m4/m4-1.4.21.tar.xz"; md5 = "8051eef7239b2f187791f2ab0034d6b7"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "man-db";    version = "2.13.1";  url = "https://download.savannah.gnu.org/releases/man-db/man-db-2.13.1.tar.xz"; md5 = "b6335533cbeac3b24cd7be31fdee8c83"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "man-pages";    version = "6.18";  url = "https://www.kernel.org/pub/linux/docs/man-pages/man-pages-6.18.tar.xz"; md5 = "44915a91e4a28161dc421636a193fb3a"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "markupsafe";    version = "3.0.3";  url = "https://pypi.org/packages/source/M/MarkupSafe/markupsafe-3.0.3.tar.gz"; md5 = "13a73126d25afa72a1ff0daed072f5fe"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "meson";    version = "1.12.0";  url = "https://github.com/mesonbuild/meson/releases/download/1.12.0/meson-1.12.0.tar.gz"; md5 = "9f943c267d63016012efcb0f31ecdd7d"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "mpc";    version = "1.4.1";  url = "https://ftpmirror.gnu.org/mpc/mpc-1.4.1.tar.xz"; md5 = "40c5fba305125279ea46041160e81daf"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "mpdecimal";    version = "4.0.1";  url = "https://www.bytereef.org/software/mpdecimal/releases/mpdecimal-4.0.1.tar.gz"; md5 = "3d4412579b1edc1047efab151889cca9"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "mpfr";    version = "4.2.2";  url = "https://ftpmirror.gnu.org/mpfr/mpfr-4.2.2.tar.xz"; md5 = "7c32c39b8b6e3ae85f25156228156061"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "ncurses";    version = "6.6";  url = "https://invisible-mirror.net/archives/ncurses/ncurses-6.6.tar.gz"; md5 = "dd45bf6854430af403452a7a6a40652c"; sha256 = "UNVERIFIED";
+alt_url = "https://ftp.gnu.org/gnu/ncurses/ncurses-6.6.tar.gz";
+alt_url_provenance = "rev. 5.1-final (2026-12-03, owner instruction): NOT a silent URL replacement — the primary url is kept as the download target. Origin of the alt_url: owner-cited source (invisible-island.net ncurses announce.html lists ftp.gnu.org/gnu/ncurses as a distribution point; the page is connection-unreachable from the audit sandbox, so it was NOT independently read — recorded on owner authority). Direct check of the alt_url from the audit sandbox 2026-12-03: curl HEAD and GET Range = connection fail (000) — *.gnu.org hosts are unreachable from this sandbox. Content verification instead performed via the OFFICIAL GNU mirror mirrors.kernel.org on the SAME canonical path /gnu/ncurses/ncurses-6.6.tar.gz: HEAD 200, GET Range bytes=0-0 → 206 (1 B), full download 3791150 B, MD5 dd45bf6854430af403452a7a6a40652c == the book MD5 above, tarball top-level ncurses-6.6, VERSION file 6.6 (verification download only; file deleted after the check). Fallback chain at S2: primary url → alt_url → mirrors.kernel.org/gnu/ncurses/ (origin and per-step results recorded in the S2 log)"
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2; rev. 5.1-final: alt_url fallback chain added — primary → ftp.gnu.org alt_url → mirrors.kernel.org, see alt_url_provenance)"
+
+[[sources]]
+name = "ninja";    version = "1.13.2";  url = "https://github.com/ninja-build/ninja/archive/v1.13.2/ninja-1.13.2.tar.gz"; md5 = "76c00637fde44909cd7d56f8d73f2042"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "packaging";    version = "26.3";  url = "https://files.pythonhosted.org/packages/source/p/packaging/packaging-26.3.tar.gz"; md5 = "c6809ec56986682ceffe573b8778a1ce"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "procps";    version = "4.0.7";  url = "https://sourceforge.net/projects/procps-ng/files/Production/procps-ng-4.0.7.tar.xz"; md5 = "d47bdda51c4bd595a1ab21b8e538bcb3"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "psmisc";    version = "23.7";  url = "https://sourceforge.net/projects/psmisc/files/psmisc/psmisc-23.7.tar.xz"; md5 = "53eae841735189a896d614cba440eb10"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "python-docs";    version = "3.14.7";  url = "https://www.python.org/ftp/python/doc/3.14.7/python-3.14.7-docs-html.tar.bz2"; md5 = "bdf55dddc02a76961d61730f06d18849"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "readline";    version = "8.3";  url = "https://ftpmirror.gnu.org/readline/readline-8.3.tar.gz"; md5 = "25a73bfb2a3ad7146c5e9d4408d9f6cd"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "sed";    version = "4.10";  url = "https://ftpmirror.gnu.org/sed/sed-4.10.tar.xz"; md5 = "c70dc5372db95c816442ffedf77a0d0f"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "setuptools";    version = "84.0.0";  url = "https://pypi.org/packages/source/s/setuptools/setuptools-84.0.0.tar.gz"; md5 = "c6919a4b0862ca30604559e163a6cce9"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "sqlite";    version = "3530400";  url = "https://sqlite.org/2026/sqlite-autoconf-3530400.tar.gz"; md5 = "ee54db5a5b04e77d4883ce0c051a1eba"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "sqlite-docs";    version = "3530400";  url = "https://sqlite.org/2026/sqlite-doc-3530400.zip"; md5 = "2cd5b168d0e5c5ae2b99beb3a4269a73"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "systemd-man-pages";    version = "261.2";  url = "https://anduin.linuxfromscratch.org/LFS/systemd-man-pages-261.2.tar.xz"; md5 = "4c5533c1a2d0921dd4c5b5e6b8902570"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "tar";    version = "1.35";  url = "https://ftpmirror.gnu.org/tar/tar-1.35.tar.xz"; md5 = "a2d8042658cfd8ea939e6d911eaf4152"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "tcl";    version = "8.6.18";  url = "https://downloads.sourceforge.net/tcl/tcl8.6.18-src.tar.gz"; md5 = "acfe0c9f7d0c626ecf026e834a888da6"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "tcl-docs";    version = "8.6.18";  url = "https://downloads.sourceforge.net/tcl/tcl8.6.18-html.tar.gz"; md5 = "54d1ff0f5eee4e81e5cdaa4baa343397"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "tzdata";    version = "2026c";  url = "https://www.iana.org/time-zones/repository/releases/tzdata2026c.tar.gz"; md5 = "bff7174205cefab793e3b24271ef2f45"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "wheel";    version = "0.48.0";  url = "https://pypi.org/packages/source/w/wheel/wheel-0.48.0.tar.gz"; md5 = "f668e4885de814378b332eceea04a8a0"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"
+
+[[sources]]
+name = "zstd";    version = "1.5.7";  url = "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz"; md5 = "780fc1896922b1bc52a4e90980cdda48"; sha256 = "UNVERIFIED";
+version_source = "LFS 13.1-systemd chapter03/packages.html (live page, 2026-11-29)"
+advisory_source = "no LFS 13.1 advisory for this package as of 2026-11-29 (see SECURITY_ADVISORIES.md §2)"
+status = "planned (S2 download; MD5 cross-check vs the book page mandatory; sha256 filled at S2)"

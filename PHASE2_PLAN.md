@@ -11,7 +11,7 @@ Build VM выбрана как среда выполнения (OWNER DECISION �
 | Критерий | Где проверяется | Статус готовности |
 |---|---|---|
 | Воспроизводимая сборка (двойной прогон даёт идентичные бинарники в рамках allowed reproductions) | S4 | Planned → Verified Build |
-| Собственное ядро Linux 6.18.59 LTS собирается из исходников | S5 | Planned → Verified Build |
+| Собственное ядро Linux 6.18.66 LTS собирается из исходников | S5 | Planned → Verified Build |
 | Initramfs корректно генерируется (монтирует root, имеет нужные модули) | S6 | Planned → Verified Build |
 | Root filesystem содержит LFS 13.1-systemd базовую систему | S4 | Planned → Verified Build |
 | Загрузчик GRUB 2.14 устанавливается на виртуальный диск (НЕ на физический) | S6 | Planned → Verified Build |
@@ -22,6 +22,11 @@ Build VM выбрана как среда выполнения (OWNER DECISION �
 | CPU/RAM/disk детектируются корректно (/proc/cpuinfo, free, df) | S8 | Planned → Verified QEMU |
 | systemd достигает default target (multi-user.target для base) | S8 | Planned → Verified QEMU |
 | Все версии исходников и SHA256 проверены | S2 | Planned → Verified |
+| Подлинность linux-6.18.66.tar.xz подтверждена GPG-подписью kernel.org от доверенного fingerprint (HTTP 200 недостаточен) | S2 | Planned → Verified |
+| Актуальность 6.18.y повторно проверена в S2 (kernel.org/releases.json); релиз новее 6.18.66 → STOP и решение владельца | S2 | Planned → Verified |
+| Кандидаты security-обновлений проверены: glibc upstream_fixes-5 (происхождение+SHA256, dry-run fhs→-5 на чистом дереве без reject и fuzz, CVE) и openssl 4.0.3 (SHA256, инструкции книги) — SECURITY_ADVISORIES.md §3 | S2 | Planned → Verified |
+| Source coverage: 94 payload-артефакта + 1 signature sidecar — sources.lock (26 sources: kernel + 14 пинов + 11 overrides + 8 патчей = 34 записи) + sources-full.lock (60 записей) = 85 LFS package sources + 1 custom kernel source (book kernel 7.1.8 исключён по AUDIT-001) + 8 patches; дублей нет; SHA256 всех 94 payload-артефактов при S2 + MD5-сверка каждой позиции + GPG kernel signature sidecar (`linux-6.18.66.tar.sign`) | S2 | Planned → Verified |
+| Вариант Python 3.14.8 + OpenSSL 4.0.3 собран и воспроизводим (evidence для отдельного решения владельца о замене пина 3.14.7; сам пин до того не меняется) | S4 | Planned → Verified Build |
 | Все этапы сборки воспроизводимы (snapshot + rebuild) | S4 | Planned → Verified Build |
 
 **Phase 2 НЕ завершена, пока S7 (QEMU boot to login через SeaBIOS) не пройдена.** Это явное условие владельца.
@@ -50,17 +55,20 @@ Build VM выбрана как среда выполнения (OWNER DECISION �
 6. Disk 2 (60 GB LFS workspace) виден в `lsblk` как отдельное блочное устройство (~60G, TYPE=disk, MOUNTPOINTS пустой, FSTYPE пустой). **Идентификация (модель, размер, vendor, UUID) записывается, но разметка и форматирование НЕ выполняются на S0** — это задача S1.
 7. /dev/kvm существует (nested virt) — фиксируется факт наличия/отсутствия; **не требуется**, TCG полноценный fallback (req #9).
 8. Сетевой доступ к kernel.org, ftp.lfs-matrix.net, mirrors.kernel.org (`ping -c1` или `curl -I`).
-9. sources.lock: URL проверены (`python3 scripts/sources-verify.py sources.lock`); SHA256 в `sources.lock` = UNVERIFIED до S2. **Корректная интерпретация exit code** (fix от 2026-11-02):
-   - **exit 0** = нет FAIL среди проверенных URL (но **НЕ гарантирует**, что все URL проверены — записи, в которых URL содержит строку `"UNVERIFIED"`, **пропускаются** и считаются как SKIPPED; в текущем `sources.lock` все URL реальные, поэтому SKIPPED = 0 ожидаемо, но это нужно явно видеть в Summary).
+9. **Оба манифеста** (owner feedback round 3, 2026-12-03): URL проверены для `sources.lock` И для `sources-full.lock` — обе команды выполняются явно, вывод обеих сохраняется:
+   - `python3 scripts/sources-verify.py sources.lock`
+   - `python3 scripts/sources-verify.py sources-full.lock`
+   Ожидаемые количества записей: `sources.lock` — 34 (26 sources: kernel + 14 пинов + 11 security overrides; + 8 патчей), `sources-full.lock` — 60. **Вместе — 94 payload-артефакта: 85 LFS package sources (25 в sources.lock + 60 в sources-full.lock) + 1 custom kernel source (linux 6.18.66) + 8 patches** (arithmetic проверена 2026-12-03, дубликатов нет), **плюс отдельный проверяемый sidecar — detached signature `linux-6.18.66.tar.sign` (поле `signature` записи linux в `sources.lock`), контролируемый через GPG (SHA256 tarball считается только после успешного `gpg --verify` против доверенных full-fingerprint ключей kernel.org)** — rev. 5.1-final. SHA256 в обоих манифестах = UNVERIFIED до S2. **Корректная интерпретация exit code** (fix от 2026-11-02):
+   - **exit 0** = нет FAIL среди проверенных URL (но **НЕ гарантирует**, что все URL проверены — записи, в которых URL содержит строку `"UNVERIFIED"`, **пропускаются** и считаются как SKIPPED; в обоих манифестах все URL реальные, поэтому SKIPPED = 0 ожидаемо, но это нужно явно видеть в Summary).
    - **exit 1** = есть хотя бы один FAIL (HTTP error, network error, timeout).
-   - **exit 2** = `sources.lock` не найден.
-   - Exit code НЕ подавлять через `|| echo` — фиксировать фактический.
-   - **Обязательно вывести и сохранить полную строку Summary** (`Summary: N OK, N FAIL, N SKIPPED (placeholder)`) — она печатается в stdout последней строкой; для S0 PASS требуется: exit 0 AND FAIL = 0 AND явный анализ SKIPPED (если SKIPPED > 0 — каждый SKIP должен быть объяснён как ожидаемый UNVERIFIED placeholder, а не упущенная проверка).
+   - **exit 2** = файл манифеста не найден.
+   - Exit code НЕ подавлять через `|| echo` — фиксировать фактический (для каждой команды отдельно).
+   - **Обязательно вывести и сохранить полные строки Summary обеих команд** (`Summary: N OK, N FAIL, N SKIPPED (placeholder)`) — они печатаются в stdout последними строками; для S0 PASS требуется: обе exit 0 AND все FAIL = 0 AND явный анализ SKIPPED (если SKIPPED > 0 — каждый SKIP должен быть объяснён как ожидаемый UNVERIFIED placeholder, а не упущенная проверка).
 10. **Владелец присылает мне вывод всех команд S0.** Я провожу аудит и даю явное решение: «**S0 PASS**» (можно делать snapshot `after-S0-preflight` и переходить к S1) либо «**S0 FAIL**» (с указанием, что доработать). **Snapshot `after-S0-preflight` создаётся ТОЛЬКО после моего явного подтверждения «S0 PASS»** — до этого snapshot НЕ создаётся (в случае FAIL он бесполезен, т.к. состояние VM нужно менять).
 
 **Что НЕ проверяется на S0:** /mnt/lfs (ещё не смонтирован), свободное место на /mnt/lfs (ещё не существует), lfs-safety.sh self-test (ещё не установлен), lfs user group membership (ещё не создан).
 
-**Результат S0:** отчёт `bench/results/host-version-check-<ts>.txt` (на VM) + полный вывод `python3 scripts/sources-verify.py sources.lock` (включая Summary строку `N OK, N FAIL, N SKIPPED`; фактический exit code) + запись в `IMPLEMENTATION_LOG.md` + решение «**S0 PASS** / **S0 FAIL**» (от меня, после аудита выводов владельца). Snapshot `after-S0-preflight` — **только после S0 PASS**. **Только S0 PASS разрешает начало S1** (владелец подтверждает disk identity и даёт явное разрешение на fdisk/mkfs).
+**Результат S0:** отчёт `bench/results/host-version-check-<ts>.txt` (на VM) + полные выводы `python3 scripts/sources-verify.py sources.lock` И `python3 scripts/sources-verify.py sources-full.lock` (включая строки Summary `N OK, N FAIL, N SKIPPED` и фактические exit code обеих команд) + запись в `IMPLEMENTATION_LOG.md` + решение «**S0 PASS** / **S0 FAIL**» (от меня, после аудита выводов владельца). Snapshot `after-S0-preflight` — **только после S0 PASS**. **Только S0 PASS разрешает начало S1** (владелец подтверждает disk identity и даёт явное разрешение на fdisk/mkfs).
 
 ### S1 — LFS workspace & lfs user setup (владелец + AI; owner approval gate перед fdisk)
 
@@ -137,18 +145,53 @@ Build VM выбрана как среда выполнения (OWNER DECISION �
 
 **Результат S1:** заполненный чек-лист `docs/BUILD_ENV_SETUP.md` §7.1 (от владельца); snapshot VM; запись в `IMPLEMENTATION_LOG.md`. **Только S1 OK разрешает начало S2** (скачивание исходников).
 
-### S2 — Скачивание sources и верификация SHA256
+### S2 — Скачивание sources, GPG-проверка ядра и верификация SHA256
 
-**Цель:** скачать все исходники в `/mnt/lfs/sources/` (~2 GB), верифицировать SHA256, обновить `sources.lock`. **S2 требует успешного S1** (/mnt/lfs смонтирован, lfs user готов, lfs-safety.sh OK). Шаги настройки окружения lfs, выполнявшиеся ранее на стыке S1/S2, теперь полностью в S1 (см. S1.4); S2 только скачивает и верифицирует.
+**Цель:** скачать все исходники в `/mnt/lfs/sources/` (~2 GB), **обязательно подтвердить подлинность tarball ядра по detached-подписи kernel.org**, верифицировать контрольные суммы, обновить `sources.lock`. **S2 требует успешного S1** (/mnt/lfs смонтирован, lfs user готов, lfs-safety.sh OK). Шаги настройки окружения lfs, выполнявшиеся ранее на стыке S1/S2, теперь полностью в S1 (см. S1.4); S2 только скачивает и верифицирует.
+
+**Обязательная GPG-проверка ядра** (требование владельца 2026-11-29: HTTP 200 подтверждает доступность, но не подлинность). Выполняется для `linux-6.18.66.tar.xz` до любого использования архива:
+
+- **2-pre. Повторная проверка актуальности 6.18.y** (требование владельца 2026-11-29, выполняется ДО 2a):
+  `curl -s https://www.kernel.org/releases.json | python3 -c 'import json,sys; [print(r["version"], r["moniker"]) for r in json.load(sys.stdin)["releases"]]'` (или аналогичный разбор).
+  Если актуальный `6.18.y` `longterm` — всё ещё `6.18.66`, зафиксировать результат в логе S2 и продолжать. Если вышел релиз новее 6.18.66 — зафиксировать в `/mnt/lfs/build-logs/S2/kernel-gpg.log` и **STOP**: baseline 6.18.66 (re-pin по указанию владельца 2026-12-03; supercedes 6.18.65, утверждённого 2026-11-29) молча не меняется; решение о re-pin — отдельное решение владельца. Известные security-фиксы серии 6.18.y с 6.18.56 (sa-13.1-102, CVE-2026-98432) покрываются 6.18.66 — SECURITY_ADVISORIES.md §3. sa-13.1-141 (2026-11-30, book-kernel advisory: AMD IOMMU, CVE-2026-99591, fix книги 7.3.6) — покрыта пином 6.18.66: CVE-2026-99591 исправлен в серии 6.18.y с 6.18.64 (commit 046f0b83f18c6313f63419517bb4185e3e0d1a6e; первоисточник Greg KH linux-cve-announce 2026-11-20, ChangeLog-6.18.64; SECURITY_ADVISORIES.md §3; erratum rev. 5.1 отзывает ошибочный вывод rev. 5 об отсутствии mitigation в 6.18.66); на S2 проверять только НОВЫЕ ядерные advisories для 6.18.y.
+
+- **2a. Скачать архив И detached-подпись** в `/mnt/lfs/sources/`:
+  `wget -c https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.66.tar.xz`
+  `wget -c https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.66.tar.sign`
+- **2b. Взять доверенный fingerprint из независимого источника** — страница kernel.org `https://www.kernel.org/category/signatures.html` (открыть на хосте владельца, URL и значения записать в лог S2): Greg Kroah-Hartman `647F 2865 4894 E3BD 4571 99BE 38DB BDC8 6092 693E`, Sasha Levin `E27E 5D8A 3403 A2EF 6687 3BBC DEA6 6FF7 9777 2CDC`, Linus Torvalds `ABAF 11C6 5A29 70B1 30AB E3C4 79BE 3E43 0041 1886` (mainline). Для релиза 6.18.y stable ожидаемый подписант — Greg Kroah-Hartman или Sasha Levin; подпись Linus Torvalds для stable-релиза — аномалия, STOP.
+- **2c. Импортировать ключ подписанта и сверить fingerprint:**
+  `gpg --locate-keys gregkh@kernel.org sashal@kernel.org` (или `gpg --keyserver hkps://keyserver.ubuntu.com --recv-keys 38DBBDC86092693E` — последние 16 hex-символов fingerprint);
+  `gpg --fingerprint gregkh@kernel.org` → строка «Primary key fingerprint» должна посимвольно совпасть со значением из 2b. Несовпадение → `gpg --delete-keys <ключ>`, STOP.
+- **2d. Проверить подпись.** Подпись сделана над несжатым `.tar` (не над `.tar.xz`), поэтому архив подаётся через `xz -cd`:
+  `cd /mnt/lfs/sources && xz -cd linux-6.18.66.tar.xz | gpg --verify linux-6.18.66.tar.sign -`
+  Ожидаемый результат: `gpg: Good signature from "Greg Kroah-Hartman <gregkh@kernel.org>"` (или Sasha Levin) и предупреждение `gpg: WARNING: This key is not certified with a trusted signature!` — оно ожидаемо: доверие даёт сверка fingerprint в 2c, а не web of trust. Результат «BAD signature», «Can't check signature: No public key» после 2c, подписант вне списка 2b или ошибка чтения → удалить архив и подпись (`rm -f linux-6.18.66.tar.xz linux-6.18.66.tar.sign`), S2 остановлен, отчёт владельцу. Повторное скачивание с зеркала не заменяет проверку.
+- **2e. Только после «Good signature»:** `sha256sum linux-6.18.66.tar.xz` → значение записывается в `sources.lock` (запись `linux`, поле `sha256`; `sign_status` → `gpg-ok (fingerprint …, подписант …, дата …)`; `status` → `verified`).
+- **2f. Зафиксировать в build log** `/mnt/lfs/build-logs/S2/kernel-gpg.log`: полный вывод команд 2c–2e (locate-keys, fingerprint, verify, sha256sum), URL страницы fingerprints, дата проверки, `gpg --version | head -1`. Лог включается в отчёт S2 (копия вывода владельцу, транзитивно).
+
+**Проверка кандидатов security-обновлений** (решение владельца 2026-11-29; полные критерии — `SECURITY_ADVISORIES.md` §3). Выполняется в S2 после скачивания соответствующих файлов:
+
+- **glibc `upstream_fixes-5` (основной кандидат вместо -1; процедура исправлена по замечанию владельца 2026-11-29):**
+  1. **Порядок применения — как в upstream-книге** (r13.1-42 проверено владельцем независимо; подтверждено дословно в живых снапшотах r13.1-44-systemd от 2026-11-28 и r13.1-45-systemd от 2026-11-30 — тот же набор патчей и MD5, проверено 2026-12-03, `chapter08/glibc.html`): сначала `glibc-fhs-1.patch`, затем `glibc-2.44-upstream_fixes-5.patch`. **upstream_fixes-1 ЗАМЕНЁН на -5; последовательное применение «-1, затем -5» ЗАПРЕЩЕНО.**
+  2. **Dry-run на ЧИСТОМ дереве**: распаковать `glibc-2.44.tar.xz`; отдельно `patch --dry-run -p1 -i ../glibc-fhs-1.patch` и отдельно `patch --dry-run -p1 -i ../glibc-2.44-upstream_fixes-5.patch`; затем dry-run в книжном порядке (fhs → -5) — без reject'ов И без fuzz.
+  3. **Строгое применение**: для glibc (базовая библиотека) проект требует отсутствия и reject'ов, и fuzz (fuzz — смещение контекста, признак расхождения патча и исходника); fuzz → STOP, решение владельца.
+  4. **Происхождение и хеши**: `sha256sum glibc-2.44-upstream_fixes-5.patch` → `sources.lock` (сейчас UNVERIFIED); MD5 страницы патчей `52a3369f796e8b47d085cd14338352a5`; в `/mnt/lfs/build-logs/S2/` записать происхождение: URL, ревизия книги (r13.1-42 — проверка владельца; живой снапшот r13.1-44 от 2026-11-28), MD5 страницы, вычисленный SHA256.
+  5. **CVE-покрытие**: по текстам advisories (sa-13.1-043, sa-13.1-101, sa-13.1-126) и описанию -5 в r13.1-44 («Fix various issues identified after the glibc 2.44 release … and nine security vulnerabilities») — записать в лог S2, какие CVE закрываются.
+  6. Любой провал gate → STOP, отчёт владельцу; откат на -1 — только по решению владельца (оставляет sa-13.1-101/-126 открытыми — документированный остаточный риск).
+- **openssl 4.0.3 (кандидат вместо 4.0.1):**
+  1. `sha256sum openssl-4.0.3.tar.gz` → должен совпасть с `sources.lock` (`325b5c806167c13b40b1ffeadfe0248197c00eccc4cf123ec1e28d2d2fd216d9`, получен 2026-11-29 из двух независимых каналов); совпадение → `status` записи → `verified`.
+  2. Инструкции сборки: `chapter08/openssl.html` книги 13.1 применяется дословно (проверено 2026-11-29: блоки команд идентичны в 13.1 и development/r13.1-44 для серии 4.x: `./config --prefix=/usr --openssldir=/etc/ssl --libdir=lib shared zlib-dynamic`; `make`; `make test`; `make INSTALL_LIBS= MANSUFFIX=ssl install`). Подпись/хеш — GitHub release asset или openssl.org. Примечание: r13.1-44 и r13.1-45 несут 4.1.0 — не-security bump, вне scope Phase 2 (инструкции нашей 4.0.3 — книги 13.1; r13.1-45 переформатировал страницу 4.1.0, к нашей серии 4.0.x отношения не имеет).
+  3. Совместимость с остальными компонентами: `make test` книги — без новых отказов относительно известных (30-test_afalg.t — известный отказ при отсутствии CONFIG_CRYPTO_USER_API_SKCIPHER); потребители openssl базовой сборки (python с патчем `openssl_4` — см. S4, wget и др.) собираются без правок; результат фиксируется в логах S4.
+- **Новые security overrides round 3 (expat 2.11.0, libffi 3.8.2, pkgconf 3.0.11, shadow 4.20.4 — записи в `sources.lock`, диспозиции SECURITY_ADVISORIES.md §4):** скачать при S2; MD5 сверяется с r13.1-45 chapter03 (значения в записях); SHA256 вычисляется при скачивании (→ `verified`); блоки команд chapter08 для всех четырёх идентичны в 13.1 и r13.1-45 (проверено 2026-12-03) — инструкции книги 13.1 применяются дословно; зависимости: все четыре — обязательные пакеты базовой сборки (глава 3 → главы 5–8), применимость к архитектуре x86_64 подтверждена advisory-текстами (libffi: 5 GHSA на x86-64; pkgconf/shadow/expat: архитектурно-независимые исправления); shadow: upstream удалил поддержку `fd:N`-формата целевого процесса — поведение проверить на S4 (sa-13.1-143).
 
 **Шаги:**
 1. `~lfs/.bash_profile` и `~lfs/.bashrc` уже настроены в S1.4 — повторная настройка НЕ требуется. Проверить: `sudo -u lfs bash -lc 'echo LFS=$LFS LFS_TGT=$LFS_TGT'` должно показать `LFS=/mnt/lfs LFS_TGT=x86_64-lfs-linux-gnu`.
-2. Все исходники скачаны в `/mnt/lfs/sources/` (~2 GB): linux-6.18.59.tar.xz + 13 LFS пакетов + 8 патчей.
-3. `sources.lock` обновлён: реальный SHA256 каждого архива после скачивания.
-4. Контрольная сумма всего манифеста вычислена и записана.
-5. Snapshot «before-S3» сделан.
+2. GPG-проверка ядра (2-pre актуальность 6.18.y, затем 2a–2f) пройдена: актуальность подтверждена, «Good signature» от доверенного fingerprint, лог записан. Без этого шага S2 не продолжается.
+3. Все исходники скачаны в `/mnt/lfs/sources/` (~2 GB) и **полностью контролируются манифестами** (owner feedback rounds 2–3 + rev. 5.1 + rev. 5.1-final): скачиваются и проверяются ВСЕ **94 payload-артефакта** из ОБОИХ манифестов — **85 LFS package sources + 1 custom kernel source + 8 patches**, включая patches — `sources.lock` (kernel + 14 пинов + 11 security-override пакетов + 8 патчей = 34 записи; signature-URL хранится в поле `signature` kernel-записи) + `sources-full.lock` (остальные 60 пакетов главы 3) = 85/86 позиций книги + собственный kernel slot (book kernel 7.1.8 исключён по AUDIT-001) = 100% фактически собираемых источников базовой сборки. **S2 обязан проверить: SHA256 КАЖДОГО из 94 payload-артефактов (записывается в манифест и лог S2) + kernel signature sidecar через GPG** (detached `linux-6.18.66.tar.sign`: SHA256, full-fingerprint check vs kernel.org signatures page, `gpg --verify`, результат в лог; SHA256 ядерного tarball — только после «Good signature» от доверенного ключа). MD5 каждой позиции сверяется с книгой-источником записи (13.1 — для `sources-full.lock` и исходных пинов; r13.1-44 — для восьми overrides и glibc patch -5; r13.1-45 — для expat 2.11.0, libffi 3.8.2, pkgconf 3.0.11, shadow 4.20.4, по SECURITY_ADVISORIES.md §3–§4); для версий, отклоняющихся от книги 13.1, обязательна подпись или хеш из второго канала upstream; SHA256 вычисляется при скачивании и записывается в соответствующий манифест и в лог S2.
+4. Оба манифеста обновлены: реальный SHA256 каждого архива и патча после скачивания; статусы записей → `verified`.
+5. Контрольная сумма всего манифеста вычислена и записана.
+6. Snapshot «before-S3» сделан.
 
-**Результат S2:** `sources.lock` с реальными SHA256, `/mnt/lfs/sources/` полностью укомплектован, пользователь `lfs` готов к компиляции. Статус Verified (sources).
+**Результат S2:** `sources.lock` с реальными SHA256 и статусом ядра `gpg-ok`, `/mnt/lfs/sources/` полностью укомплектован, пользователь `lfs` готов к компиляции. Статус Verified (sources).
 
 ### S3 — Сборка temporary toolchain
 
@@ -185,15 +228,25 @@ Build VM выбрана как среда выполнения (OWNER DECISION �
 
 **Время оценки:** 4–8 часов на 8 cores.
 
+**S4-v — вариант Python 3.14.8 + OpenSSL 4.0.3 (решение владельца 2026-11-29).** Пин `sources.lock` остаётся **3.14.7** для основной сборки — замена на 3.14.8 допускается только после доказанной воспроизводимости варианта и **отдельного решения владельца** (переход на Python 3.15.2 без отдельного архитектурного решения запрещён). Вариант собирается отдельно (после основной сборки S4, в отдельном каталоге `/mnt/lfs/build-logs/S4/python-3148-variant/`), НЕ заменяет основную сборку и НЕ попадает в rootfs без одобрения владельца:
+
+1. **Изучить `Python-3.14.7-openssl_4-1.patch`** (скачан в S2) и другие необходимые изменения: `patch --dry-run -p1 -i ../Python-3.14.7-openssl_4-1.patch` на распакованном `Python-3.14.8` → примениться без reject'ов; проверить release notes 3.14.8 (страница релиза python.org) на изменения сборки; сверить `chapter08/Python.html` 13.1 и development (проверено 2026-11-29: команды идентичны; 13.1 применяет openssl_4-патч, development на 3.15.2 — нет).
+2. При reject'е патча — **STOP**: вариант отклоняется, пин 3.14.7 остаётся, остаточные CVE (sa-13.1-044 Critical и др.) документируются в `SECURITY_ADVISORIES.md` §3 как принятое решение владельца до доказательства воспроизводимости.
+3. **Собрать вариант**: Python 3.14.8 (`https://www.python.org/ftp/python/3.14.8/Python-3.14.8.tar.xz`; SHA256 вычисляется при скачивании, подпись `.sig` проверяется по ключу release manager — python.org MD5 на странице релиза больше не публикует) против OpenSSL 4.0.3, инструкции книги 13.1 дословно (configure-флаги 13.1 и development идентичны).
+4. **Доказать воспроизводимость**: двойной прогон → идентичные артефакты в рамках allowed reproductions; тесты книги; сравнение с 3.14.7-сборкой (работоспособность модулей ssl/tarfile/zipfile).
+5. Результат — evidence-пакет (логи, хеши, diff тестов) в `build-logs/S4/python-3148-variant/`; решение о замене пина — владелец; после одобрения обновляются `sources.lock` и `SECURITY_ADVISORIES.md`.
+
 **Результат S4:** `/mnt/lfs/` — полная корневая ФС LFS 13.1-systemd. Статус Verified Build.
 
 ### S5 — Установка и конфигурация Linux Kernel 6.18.y
 
-**Цель:** собрать ядро Linux 6.18.59 LTS.
+**Цель:** собрать ядро Linux 6.18.66 LTS.
+
+**Re-pin note (2026-11-26; updated 2026-12-03):** версия ядра обновлена 6.18.59 → 6.18.65 (2026-11-26, актуальный 6.18.y `longterm`; утверждено владельцем 2026-11-29 как baseline Phase 2 S5), затем **6.18.65 → 6.18.66 (2026-12-03, по указанию владельца: Linux 6.18.66 опубликован 2026-11-30 — kernel.org/releases.json 2026-12-03: последний 6.18.y longterm; LWN 1110574; tar.xz + tar.sign HEAD 200). Kernel policy и выбор ветки 6.18.y НЕ менялись**; см. KERNEL_POLICY.md §1 и ADR-0006.
 
 **Шаги:**
-1. Скачать `linux-6.18.59.tar.xz`, проверить SHA256.
-2. Распаковать в `/mnt/lfs/sources/linux-6.18.59/`.
+1. Скачать `linux-6.18.66.tar.xz`, проверить SHA256.
+2. Распаковать в `/mnt/lfs/sources/linux-6.18.66/`.
 3. Применить проектные патчи (если есть; ADR-0006 minimal patch policy).
 4. Конфигурация: `make defconfig` (x86_64 generic) + ручная правка:
    - CONFIG_64BIT=y, CONFIG_X86_64=y
@@ -208,13 +261,13 @@ Build VM выбрана как среда выполнения (OWNER DECISION �
 5. `make -j8 bzImage` — компиляция ядра (15–30 мин на 8 cores).
 6. `make -j8 modules` (если модульная конфигурация).
 7. `make modules_install INSTALL_MOD_PATH=/mnt/lfs`.
-8. `cp arch/x86/boot/bzImage /mnt/lfs/boot/vmlinuz-6.18.59-lts`.
-9. `cp System.map /mnt/lfs/boot/System.map-6.18.59-lts`.
-10. `cp .config /mnt/lfs/boot/config-6.18.59-lts`.
+8. `cp arch/x86/boot/bzImage /mnt/lfs/boot/vmlinuz-6.18.66-lts`.
+9. `cp System.map /mnt/lfs/boot/System.map-6.18.66-lts`.
+10. `cp .config /mnt/lfs/boot/config-6.18.66-lts`.
 11. Воспроизводимость: rebuild → идентичный vmlinuz.
 12. Snapshot «before-S6» сделан.
 
-**Результат S5:** ядро 6.18.59 LTS собрано и установлено в `/mnt/lfs/boot/`. Статус Verified Build.
+**Результат S5:** ядро 6.18.66 LTS собрано и установлено в `/mnt/lfs/boot/`. Статус Verified Build.
 
 ### S6 — Подготовка initramfs, GRUB и тестового root filesystem
 

@@ -41,13 +41,13 @@ cross-toolchain (gcc/binutils built for target, Phase 2)
 target rootfs (glibc + systemd + coreutils + ...)
         |
         v
-target kernel (linux-6.18.59.y)
+target kernel (linux-6.18.66.y)
         |
         v
 bootable image (GRUB + kernel + rootfs)
         |
         v
-QEMU (Phase 3) --> physical hardware (Phase 4+)
+QEMU SeaBIOS (Phase 2 S7) --> QEMU UEFI/OVMF (Phase 3) --> physical hardware (Phase 4+)
 ```
 
 The build host never writes to a physical block device. Output artifacts (rootfs tarball, kernel image, ISO) are produced in `build/` and consumed by QEMU on disposable disk images.
@@ -64,7 +64,7 @@ The build host never writes to a physical block device. Output artifacts (rootfs
 | `scripts/` | Host check, build helpers, bench scripts | Phase 0+ |
 | `scripts/lib/` | Shared shell libraries (LFS safety, logging) | Phase 0+ |
 | `scripts/bench/` | Benchmark scripts (boot, RAM, I/O) | Phase 0 |
-| `config/kernel/` | Kernel configs per profile | Phase 0 (stubs), Phase 3 (real) |
+| `config/kernel/` | Kernel configs per profile | Phase 0 (stubs), Phase 2 S5 (real) |
 | `config/system/` | System-wide configs (sysctl, systemd units, locales) | Phase 0 (stubs), Phase 6 (real) |
 | `tests/` | Unit + integration test scripts | Phase 0 (skeleton) |
 | `bench/results/` | Raw benchmark outputs (raw data; summaries only in git) | Phase 0+ |

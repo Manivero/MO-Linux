@@ -17,7 +17,7 @@ Created a complete Phase 0 repository at `/home/z/my-project/download/distro/`:
 - **`docs/`:** `ENVIRONMENT.md` (host inventory), `AUDIT_FINDINGS.md` (12 findings vs Project Initiation v2), `HARDWARE_TEST_PLAN.md` (23 deferred HW tests + device sheet template).
 - **`docs/adr/`:** 1 template + 7 ADRs covering init (0001), libc (0002), bootloader (0003), DE (0004), filesystem (0005), kernel line (0006), and package manager (0007 — deferred decision record).
 - **`docs/reference/`:** verbatim copies of the AI kit files (AI_MASTER_PROMPT.md, IMPLEMENTATION_ROADMAP.md, PHASE_PROMPTS.md, START_HERE_RU.md, PROJECT_STATUS_TEMPLATE.md, README.md) — read-only reference.
-- **`scripts/`:** `lib/lfs-safety.sh` (with `--self-test`), `host-version-check.sh`, `sources-verify.py`, `adr-lint.py`.
+- **`scripts/`:** `lib/lfs-safety.sh` (with `--self-test`), `host-version-check.sh`, `sources-verify.py` (rev. 5.1-final: HEAD primary + GET Range bytes=0-0 fallback; statuses HEAD_OK / GET_RANGE_OK (206, Range honoured) / GET_OK_RANGE_IGNORED (200, Range ignored — never conflated with GET_RANGE_OK) / UNREACHABLE / HTTP_ERROR) with `test_sources_verify.py` (15 local-server self-tests incl. redirect, keep-alive close and no-body-read guarantees), `adr-lint.py`.
 - **`scripts/bench/`:** `idle-ram.sh`, `boot-time.sh`, `disk-io.sh`.
 - **`config/kernel/`, `config/system/`, `tests/`, `bench/results/`:** Phase 0 stub READMEs.
 
