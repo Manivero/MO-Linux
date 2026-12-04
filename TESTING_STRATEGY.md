@@ -52,7 +52,7 @@
 | `scripts/host-version-check.sh` | LFS-required tools presence | S0 (Phase 2) |
 | `scripts/lib/lfs-safety.sh --self-test` | lfs-safety library | S0 (Phase 2) |
 | `scripts/adr-lint.py` | ADR structure | ongoing |
-| `scripts/sources-verify.py` (+ `scripts/test_sources_verify.py`) | manifest URLs: HEAD primary, GET Range bytes=0-0 fallback; 206 → GET_RANGE_OK, 200 при проигнорированном Range → GET_OK_RANGE_IGNORED (отдельный статус, не смешивается), 4xx/5xx обоими методами → HTTP_ERROR, сетевой отказ → UNREACHABLE; redirect-ы следуются; тело ответа никогда не читается; exit codes 0/1/2 | S0 (Phase 2); self-tests — 15 кейсов на локальных HTTP-серверах, без внешних запросов |
+| `scripts/sources-verify.py` (+ `scripts/test_sources_verify.py`) | manifest URLs: HEAD primary, GET Range bytes=0-0 fallback; 206 → GET_RANGE_OK, 200 при проигнорированном Range → GET_OK_RANGE_IGNORED (отдельный статус, не смешивается), 4xx/5xx обоими методами → HTTP_ERROR, сетевой отказ → UNREACHABLE; redirect-ы следуются; тело ответа никогда не читается; rev. 5.2 (F1): manifest record = артефакт, alt_url — отдельная проба ТОГО ЖЕ артефакта; агрегация OK / OK_FALLBACK (primary down, alternate OK — не FAIL) / FAIL (оба URL down) / SKIP; `Summary (URL probes)` и `Artifacts: records=…` раздельно; exit codes 0/1/2 по артефактам | S0 (Phase 2); self-tests — 25 кейсов на локальных HTTP-серверах, без внешних запросов |
 | `scripts/disk-budget.py` | disk budget calculations | ADR-0008 gate G6 |
 | `scripts/bench/idle-ram.sh` | idle RAM | Phase 5 |
 | `scripts/bench/boot-time.sh` | boot time | Phase 5 |

@@ -18,8 +18,18 @@
 # 2026-11-26; latest 6.18.y longterm per kernel.org/releases.json; tarball +
 # .tar.sign HEAD-checked HTTP 200). LFS 13.1-systemd live-book audit 2026-11-26:
 # all 14 pinned package versions and all 8 patches matched the book 1:1 at that
-# date; errata for 13.1-systemd: no current items; book MD5 sums captured for
-# S2 cross-check.
+# date; errata for 13.1-systemd: no current items; book MD5 sums frozen in the
+# per-entry md5 fields (C1 fix 2026-12-04): 13 book pins + 7 book patches
+# re-fetched from the live 13.1 chapter03 packages/patches pages, each value
+# extracted twice (character-exact match), pin versions re-checked 1:1;
+# glibc upstream_fixes-5 from the live development patches page (matches the
+# previously documented 52a3369f…); 11 overrides captured 2026-11-29/r13.1-45.
+# Deliberately NOT frozen: linux (authenticity = mandatory GPG per Note 2 —
+# an MD5 is NOT a substitute), openssl 4.0.3 (no official MD5 published;
+# SHA256 325b5c80… pre-verified from two channels is the anchor; the book's
+# 4.0.1 MD5 is inapplicable to this pin). MD5 here is the book-published
+# cross-check value only — NOT a cryptographic authenticity guarantee;
+# SHA256 at S2 and the kernel GPG procedure remain mandatory.
 # 2026-11-29 (owner requirement before final approval): HTTP 200 proves
 # availability, not authenticity — the kernel tarball is accepted in S2 only
 # after a mandatory GPG verification of linux-6.18.66.tar.sign against a trusted
@@ -170,29 +180,29 @@ purpose     = "Project baseline kernel per ADR-0006"
 # ============================================================================
 
 [[sources]]
-name = "glibc";     version = "2.44";   url = "https://ftpmirror.gnu.org/glibc/glibc-2.44.tar.xz";     sha256 = "UNVERIFIED"; license = "LGPL-2.1+";
+name = "glibc";     version = "2.44";   url = "https://ftpmirror.gnu.org/glibc/glibc-2.44.tar.xz";     md5 = "7677da43ef759c68e005f5d4c37986a6"; sha256 = "UNVERIFIED"; license = "LGPL-2.1+";
 [[sources]]
-name = "gcc";        version = "16.2.0"; url = "https://ftpmirror.gnu.org/gcc/gcc-16.2.0/gcc-16.2.0.tar.xz"; sha256 = "UNVERIFIED"; license = "GPL-3.0+ with GCC runtime exception";
+name = "gcc";        version = "16.2.0"; url = "https://ftpmirror.gnu.org/gcc/gcc-16.2.0/gcc-16.2.0.tar.xz"; md5 = "19b777fb19ea4982731392481306f0d3"; sha256 = "UNVERIFIED"; license = "GPL-3.0+ with GCC runtime exception";
 [[sources]]
-name = "binutils";   version = "2.47";   url = "https://sourceware.org/ftp/binutils/releases/binutils-2.47.tar.xz"; sha256 = "UNVERIFIED"; license = "GPL-3.0+";
+name = "binutils";   version = "2.47";   url = "https://sourceware.org/ftp/binutils/releases/binutils-2.47.tar.xz"; md5 = "d772acfbd55a81644e9fe7b8189cd2a5"; sha256 = "UNVERIFIED"; license = "GPL-3.0+";
 [[sources]]
-name = "systemd";    version = "261.2";  url = "https://github.com/systemd/systemd/archive/v261.2/systemd-261.2.tar.gz"; sha256 = "UNVERIFIED"; license = "LGPL-2.1+";
+name = "systemd";    version = "261.2";  url = "https://github.com/systemd/systemd/archive/v261.2/systemd-261.2.tar.gz"; md5 = "e3f04ccc83a28ec5e80c5432bb8329f5"; sha256 = "UNVERIFIED"; license = "LGPL-2.1+";
 [[sources]]
-name = "bash";       version = "5.3";    url = "https://ftpmirror.gnu.org/bash/bash-5.3.tar.gz"; sha256 = "UNVERIFIED"; license = "GPL-3.0+";
+name = "bash";       version = "5.3";    url = "https://ftpmirror.gnu.org/bash/bash-5.3.tar.gz"; md5 = "977c8c0c5ae6309191e7768e28ebc951"; sha256 = "UNVERIFIED"; license = "GPL-3.0+";
 [[sources]]
-name = "coreutils";  version = "9.11";   url = "https://ftpmirror.gnu.org/coreutils/coreutils-9.11.tar.xz"; sha256 = "UNVERIFIED"; license = "GPL-3.0+";
+name = "coreutils";  version = "9.11";   url = "https://ftpmirror.gnu.org/coreutils/coreutils-9.11.tar.xz"; md5 = "e52e9857e4aa9ae38ef32f8ed6a27604"; sha256 = "UNVERIFIED"; license = "GPL-3.0+";
 [[sources]]
-name = "make";       version = "4.4.1";  url = "https://ftpmirror.gnu.org/make/make-4.4.1.tar.gz"; sha256 = "UNVERIFIED"; license = "GPL-3.0+";
+name = "make";       version = "4.4.1";  url = "https://ftpmirror.gnu.org/make/make-4.4.1.tar.gz"; md5 = "c8469a3713cbbe04d955d4ae4be23eeb"; sha256 = "UNVERIFIED"; license = "GPL-3.0+";
 [[sources]]
-name = "bison";      version = "3.8.2";  url = "https://ftpmirror.gnu.org/bison/bison-3.8.2.tar.xz"; sha256 = "UNVERIFIED"; license = "GPL-3.0+";
+name = "bison";      version = "3.8.2";  url = "https://ftpmirror.gnu.org/bison/bison-3.8.2.tar.xz"; md5 = "c28f119f405a2304ff0a7ccdcc629713"; sha256 = "UNVERIFIED"; license = "GPL-3.0+";
 [[sources]]
-name = "gawk";       version = "5.4.1";  url = "https://ftpmirror.gnu.org/gawk/gawk-5.4.1.tar.xz"; sha256 = "UNVERIFIED"; license = "GPL-3.0+";
+name = "gawk";       version = "5.4.1";  url = "https://ftpmirror.gnu.org/gawk/gawk-5.4.1.tar.xz"; md5 = "d379c2110e7a3e15347dd5559a41ad64"; sha256 = "UNVERIFIED"; license = "GPL-3.0+";
 [[sources]]
-name = "texinfo";    version = "7.3";    url = "https://ftpmirror.gnu.org/texinfo/texinfo-7.3.tar.xz"; sha256 = "UNVERIFIED"; license = "GPL-3.0+";
+name = "texinfo";    version = "7.3";    url = "https://ftpmirror.gnu.org/texinfo/texinfo-7.3.tar.xz"; md5 = "915a09fcdfc2bf0f5ecf9e556d5698ff"; sha256 = "UNVERIFIED"; license = "GPL-3.0+";
 [[sources]]
-name = "perl";       version = "5.44.0"; url = "https://www.cpan.org/src/5.0/perl-5.44.0.tar.xz"; sha256 = "UNVERIFIED"; license = "GPL-1.0+ or Artistic";
+name = "perl";       version = "5.44.0"; url = "https://www.cpan.org/src/5.0/perl-5.44.0.tar.xz"; md5 = "55761cf1543af326492fd194647796d1"; sha256 = "UNVERIFIED"; license = "GPL-1.0+ or Artistic";
 [[sources]]
-name = "python";     version = "3.14.7"; url = "https://www.python.org/ftp/python/3.14.7/Python-3.14.7.tar.xz"; sha256 = "UNVERIFIED"; license = "PSF-2.0";
+name = "python";     version = "3.14.7"; url = "https://www.python.org/ftp/python/3.14.7/Python-3.14.7.tar.xz"; md5 = "a4c4c2991b4126e227073c2d9445f432"; sha256 = "UNVERIFIED"; license = "PSF-2.0";
 # status (owner decision 2026-11-29): pinned at 3.14.7 — NO bump to 3.14.8 until
 # the S4 variant (Python 3.14.8 + openssl 4.0.3) proves build reproducibility;
 # python 3.15.2 requires a separate architectural decision. Residual risks
@@ -210,8 +220,11 @@ name = "openssl";    version = "4.0.3"; url = "https://github.com/openssl/openss
 # make; make test; make INSTALL_LIBS= MANSUFFIX=ssl install). Compatibility:
 # Python-3.14.7-openssl_4-1.patch stays (python pin unchanged); other openssl
 # consumers of the base build (wget etc.) — verified during S4.
+# MD5 n/a (C1 fix 2026-12-04): no official MD5 published for 4.0.3
+# (GitHub release page and openssl.org publish SHA256 only); the book
+# MD5 belongs to 4.0.1 — different version, do NOT transfer.
 [[sources]]
-name = "grub";       version = "2.14";   url = "https://ftpmirror.gnu.org/grub/grub-2.14.tar.xz"; sha256 = "UNVERIFIED"; license = "GPL-3.0+";
+name = "grub";       version = "2.14";   url = "https://ftpmirror.gnu.org/grub/grub-2.14.tar.xz"; md5 = "383f9effad01c235d2535357ff717543"; sha256 = "UNVERIFIED"; license = "GPL-3.0+";
 
 # ============================================================================
 # Security-override entries (owner feedback round 2, 2026-11-29; extended in
@@ -314,13 +327,13 @@ status = "security override (owner instruction round 3, 2026-12-03); download at
 # ============================================================================
 
 [[patches]]
-name = "bzip2-install_docs";     version = "1.0.8"; url = "https://www.linuxfromscratch.org/patches/lfs/13.1/bzip2-1.0.8-install_docs-1.patch"; sha256 = "UNVERIFIED";
+name = "bzip2-install_docs";     version = "1.0.8"; url = "https://www.linuxfromscratch.org/patches/lfs/13.1/bzip2-1.0.8-install_docs-1.patch"; md5 = "6a5ac7e89b791aae556de0f745916f7f"; sha256 = "UNVERIFIED";
 [[patches]]
-name = "coreutils-i18n";          version = "9.11";  url = "https://www.linuxfromscratch.org/patches/lfs/13.1/coreutils-9.11-i18n-1.patch"; sha256 = "UNVERIFIED";
+name = "coreutils-i18n";          version = "9.11";  url = "https://www.linuxfromscratch.org/patches/lfs/13.1/coreutils-9.11-i18n-1.patch"; md5 = "900d64d9936516b68613271c9ebc0059"; sha256 = "UNVERIFIED";
 [[patches]]
-name = "expect-gcc15";            version = "5.45.4"; url = "https://www.linuxfromscratch.org/patches/lfs/13.1/expect-5.45.4-gcc15-1.patch"; sha256 = "UNVERIFIED";
+name = "expect-gcc15";            version = "5.45.4"; url = "https://www.linuxfromscratch.org/patches/lfs/13.1/expect-5.45.4-gcc15-1.patch"; md5 = "0ca4d6bb8d572fbcdb13cb36cd34833e"; sha256 = "UNVERIFIED";
 [[patches]]
-name = "glibc-upstream_fixes";    version = "2.44";   url = "https://www.linuxfromscratch.org/patches/lfs/development/glibc-2.44-upstream_fixes-5.patch"; sha256 = "UNVERIFIED";
+name = "glibc-upstream_fixes";    version = "2.44";   url = "https://www.linuxfromscratch.org/patches/lfs/development/glibc-2.44-upstream_fixes-5.patch"; md5 = "52a3369f796e8b47d085cd14338352a5"; sha256 = "UNVERIFIED";
 # status: PRIMARY CANDIDATE (owner decision 2026-11-29, procedure fixed 2026-11-29
 # by owner feedback round 2) replacing the 13.1 book patch
 # glibc-2.44-upstream_fixes-1.patch. -5 is not published under 13.1/ (404);
@@ -352,13 +365,13 @@ name = "glibc-upstream_fixes";    version = "2.44";   url = "https://www.linuxfr
 # Any failed gate → STOP, owner decision (fallback -1 leaves sa-13.1-101/-126
 # open — documented residual risk, not an automatic choice).
 [[patches]]
-name = "glibc-fhs";                version = "1";      url = "https://www.linuxfromscratch.org/patches/lfs/13.1/glibc-fhs-1.patch"; sha256 = "UNVERIFIED";
+name = "glibc-fhs";                version = "1";      url = "https://www.linuxfromscratch.org/patches/lfs/13.1/glibc-fhs-1.patch"; md5 = "9a5997c3452909b1769918c759eff8a2"; sha256 = "UNVERIFIED";
 [[patches]]
-name = "kbd-backspace";           version = "2.10.0"; url = "https://www.linuxfromscratch.org/patches/lfs/13.1/kbd-2.10.0-backspace-1.patch"; sha256 = "UNVERIFIED";
+name = "kbd-backspace";           version = "2.10.0"; url = "https://www.linuxfromscratch.org/patches/lfs/13.1/kbd-2.10.0-backspace-1.patch"; md5 = "f75cca16a38da6caa7d52151f7136895"; sha256 = "UNVERIFIED";
 [[patches]]
-name = "python-openssl_4";        version = "3.14.7"; url = "https://www.linuxfromscratch.org/patches/lfs/13.1/Python-3.14.7-openssl_4-1.patch"; sha256 = "UNVERIFIED";
+name = "python-openssl_4";        version = "3.14.7"; url = "https://www.linuxfromscratch.org/patches/lfs/13.1/Python-3.14.7-openssl_4-1.patch"; md5 = "597d7737df1b4ea4e184c193da523050"; sha256 = "UNVERIFIED";
 [[patches]]
-name = "tar-acl_fix";              version = "1.35";   url = "https://www.linuxfromscratch.org/patches/lfs/13.1/tar-1.35-acl_fix-1.patch"; sha256 = "UNVERIFIED";
+name = "tar-acl_fix";              version = "1.35";   url = "https://www.linuxfromscratch.org/patches/lfs/13.1/tar-1.35-acl_fix-1.patch"; md5 = "dbab49e317105539611866dac5dd54f6"; sha256 = "UNVERIFIED";
 
 # ============================================================================
 # Notes

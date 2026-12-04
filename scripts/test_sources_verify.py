@@ -164,6 +164,24 @@ def write_lock(urls):
     return path
 
 
+def write_lock_records(records):
+    """records: list of (name, primary_url, alt_url_or_None).
+
+    The alt_url is written the way sources-full.lock writes it: its own
+    field line after the record line, followed by an alt_url_provenance
+    line (long prose that must never be collected as a URL)."""
+    fd, path = tempfile.mkstemp(suffix=".lock")
+    with os.fdopen(fd, "w") as f:
+        f.write("# test manifest (records with optional alternate URLs)\n")
+        for name, url, alt in records:
+            f.write(f'[[sources]]\nname = "{name}"; url = "{url}"; md5 = "x"\n')
+            if alt is not None:
+                f.write(f'alt_url = "{alt}";\n')
+                f.write('alt_url_provenance = "test: primary url kept as the download '
+                        'target; chain primary -> alt_url at S2"\n')
+    return path
+
+
 class SourcesVerifyTests(unittest.TestCase):
 
     @classmethod
@@ -200,6 +218,24 @@ class SourcesVerifyTests(unittest.TestCase):
             if len(parts) >= 3 and parts[0].startswith("pkg") and parts[1] in STATUSES:
                 rows[parts[0]] = (parts[1], " ".join(parts[2:]))
         return code, rows, out.getvalue()
+
+    def run_records(self, records):
+        """records: list of (name, primary_url, alt_url_or_None).
+
+        Returns (code, rows, text); rows keyed by (name, "primary"|"alt")."""
+        lock = write_lock_records(records)
+        out = io.StringIO()
+        code = SV.main(lock, out=out)
+        os.unlink(lock)
+        text = out.getvalue()
+        rows = {}
+        for line in text.splitlines():
+            parts = line.split()
+            if len(parts) >= 3 and parts[1] in STATUSES:
+                rows[(parts[0], "primary")] = (parts[1], " ".join(parts[2:]))
+            elif len(parts) >= 4 and parts[1] == "[alt]" and parts[2] in STATUSES:
+                rows[(parts[0], "alt")] = (parts[2], " ".join(parts[3:]))
+        return code, rows, text
 
     # -- HEAD primary -------------------------------------------------------
 
@@ -379,6 +415,135 @@ class SourcesVerifyTests(unittest.TestCase):
         r = subprocess.run([sys.executable, script, "/nonexistent.lock"], capture_output=True, text=True)
         self.assertEqual(r.returncode, 2)
         self.assertIn("FATAL", r.stderr)
+
+    # -- alternate URL aggregation (F1, rev. 5.2) ----------------------------
+    # One manifest record = one artifact. An alt_url is probed separately and
+    # reported separately, but it is NEVER a separate artifact and it can
+    # never turn a working primary into a FAIL. URL-level fallback
+    # (primary -> alternate) is never conflated with the method-level
+    # HEAD -> GET Range fallback inside one probe.
+
+    def test_primary_ok_alt_ok(self):
+        LOG.clear()
+        code, rows, text = self.run_records([
+            ("pkg0", f"{self.base['n']}/main.tar.xz", f"{self.base['k']}/alt.tar.xz"),
+        ])
+        self.assertEqual(rows[("pkg0", "primary")][0], "HEAD_OK")
+        self.assertEqual(rows[("pkg0", "alt")][0], "HEAD_OK")
+        self.assertEqual(code, 0)
+        self.assertIn("Artifacts: records=1 OK=1 OK_FALLBACK=0 FAIL=0 SKIP=0 warnings=0", text)
+        self.assertIn("Result: PASS (0 not verified)", text)
+        # both URLs really probed: two URL probes, ONE artifact
+        self.assertEqual([p for _, _, p in LOG], ["/main.tar.xz", "/alt.tar.xz"])
+
+    def test_primary_ok_alt_down_is_warning_not_fail(self):
+        code, rows, text = self.run_records([
+            ("pkg0", f"{self.base['n']}/main.tar.xz",
+             f"http://127.0.0.1:{self.dead_port}/alt.tar.xz"),
+        ])
+        self.assertEqual(rows[("pkg0", "primary")][0], "HEAD_OK")
+        self.assertEqual(rows[("pkg0", "alt")][0], "UNREACHABLE")
+        self.assertEqual(code, 0)  # the artifact IS available via the primary
+        self.assertIn("Artifacts: records=1 OK=1 OK_FALLBACK=0 FAIL=0 SKIP=0 warnings=1", text)
+        self.assertIn("warning: pkg0: alternate URL UNREACHABLE "
+                      "(primary OK — warning, not a FAIL)", text)
+        self.assertIn("Result: PASS (0 not verified)", text)
+
+    def test_primary_down_alt_ok_is_fallback_not_fail(self):
+        code, rows, text = self.run_records([
+            ("pkg0", f"http://127.0.0.1:{self.dead_port}/main.tar.xz",
+             f"{self.base['n']}/alt.tar.xz"),
+        ])
+        self.assertEqual(rows[("pkg0", "primary")][0], "UNREACHABLE")
+        self.assertEqual(rows[("pkg0", "alt")][0], "HEAD_OK")
+        self.assertEqual(code, 0)  # NOT a FAIL: the artifact is available
+        self.assertIn("Artifacts: records=1 OK=0 OK_FALLBACK=1 FAIL=0 SKIP=0 warnings=1", text)
+        self.assertIn("Result: PASS (0 not verified)", text)
+
+    def test_both_urls_down_is_artifact_fail(self):
+        dead2 = closed_port()
+        code, rows, text = self.run_records([
+            ("pkg0", f"http://127.0.0.1:{self.dead_port}/main.tar.xz",
+             f"http://127.0.0.1:{dead2}/alt.tar.xz"),
+        ])
+        self.assertEqual(rows[("pkg0", "primary")][0], "UNREACHABLE")
+        self.assertEqual(rows[("pkg0", "alt")][0], "UNREACHABLE")
+        self.assertEqual(code, 1)
+        self.assertIn("Artifacts: records=1 OK=0 OK_FALLBACK=0 FAIL=1 SKIP=0 warnings=0", text)
+        self.assertIn("Result: FAIL (1 not verified)", text)
+
+    def test_record_without_alt_unchanged(self):
+        code, rows, text = self.run_records([("pkg0", f"{self.base['n']}/main.tar.xz", None)])
+        self.assertEqual(rows[("pkg0", "primary")][0], "HEAD_OK")
+        self.assertNotIn("[alt]", text)
+        self.assertEqual(code, 0)
+        self.assertIn("# records: 1 manifest artifacts = 1 primary URLs "
+                      "+ 0 alternate URLs = 1 URL probes", text)
+        self.assertIn("Artifacts: records=1 OK=1 OK_FALLBACK=0 FAIL=0 SKIP=0 warnings=0", text)
+
+    def test_summary_counts_records_not_probes(self):
+        code, _, text = self.run_records([
+            ("pkg0", f"{self.base['n']}/a.tar.xz", None),
+            ("pkg1", f"{self.base['n']}/b.tar.xz", f"{self.base['k']}/b-alt.tar.xz"),
+            ("pkg2", f"{self.base['n']}/c.tar.xz", None),
+        ])
+        self.assertEqual(code, 0)
+        # 3 records / 4 probes: the alternate is NOT a fourth artifact
+        self.assertIn("# records: 3 manifest artifacts = 3 primary URLs "
+                      "+ 1 alternate URLs = 4 URL probes", text)
+        self.assertIn("Summary (URL probes): 4 HEAD_OK", text)
+        self.assertIn("Artifacts: records=3 OK=3 OK_FALLBACK=0 FAIL=0 SKIP=0 warnings=0", text)
+
+    def test_exit_code_aggregates_artifacts(self):
+        dead2 = closed_port()
+        code, _, text = self.run_records([
+            ("pkg0", f"{self.base['n']}/a.tar.xz", None),                                              # OK
+            ("pkg1", f"{self.base['n']}/b.tar.xz", f"{self.base['k']}/b-alt.tar.xz"),                  # OK, alt OK
+            ("pkg2", f"http://127.0.0.1:{self.dead_port}/c.tar.xz",
+             f"{self.base['n']}/c-alt.tar.xz"),                                                        # OK_FALLBACK
+            ("pkg3", f"http://127.0.0.1:{dead2}/d.tar.xz",
+             f"http://127.0.0.1:{dead2}/d-alt.tar.xz"),                                                # FAIL
+        ])
+        self.assertEqual(code, 1)  # exactly one artifact FAIL (pkg3)
+        self.assertIn("Artifacts: records=4 OK=2 OK_FALLBACK=1 FAIL=1 SKIP=0 warnings=1", text)
+        self.assertIn("Result: FAIL (1 not verified)", text)
+
+    def test_collect_records_binds_alt_and_ignores_comments(self):
+        text = (
+            '# header prose citing url = "decoy.example/c.tar" — must not be collected\n'
+            '[[sources]]\n'
+            'name = "ncurses"; version = "6.6"; url = "http://primary/x.tar.gz"; md5 = "m"\n'
+            'alt_url = "http://alt/x.tar.gz";\n'
+            'alt_url_provenance = "rev. 5.1-final: primary url kept as the download target"\n'
+            '# status comment citing alt_url = "decoy2" — must not be collected\n'
+        )
+        recs = SV.collect_records(text)
+        self.assertEqual(len(recs), 1)
+        self.assertEqual(recs[0]["name"], "ncurses")
+        self.assertEqual(recs[0]["url"], "http://primary/x.tar.gz")
+        self.assertEqual(recs[0]["alt_url"], "http://alt/x.tar.gz")
+        # pre-rev. 5.2 API: primary URLs only — alt/provenance/comments excluded
+        self.assertEqual(SV.collect_entries(text), [("ncurses", "http://primary/x.tar.gz")])
+
+    def test_collect_entries_primary_only_not_alt(self):
+        text = ('name = "a"; url = "http://p/a";\n'
+                'alt_url = "http://s/a";\n'
+                'name = "b"; url = "http://p/b";\n')
+        self.assertEqual(SV.collect_entries(text),
+                         [("a", "http://p/a"), ("b", "http://p/b")])
+        self.assertEqual([r["alt_url"] for r in SV.collect_records(text)],
+                         ["http://s/a", None])
+
+    def test_skip_placeholder_record_does_not_probe_alt(self):
+        LOG.clear()
+        code, rows, text = self.run_records([
+            ("pkg0", "UNVERIFIED", f"{self.base['n']}/alt.tar.xz"),
+        ])
+        self.assertEqual(rows[("pkg0", "primary")][0], "SKIP")
+        self.assertNotIn(("pkg0", "alt"), rows)      # alternate intentionally not probed
+        self.assertEqual(LOG, [])                     # nothing contacted at all
+        self.assertEqual(code, 0)                     # SKIP is allowed
+        self.assertIn("Artifacts: records=1 OK=0 OK_FALLBACK=0 FAIL=0 SKIP=1 warnings=0", text)
 
 
 if __name__ == "__main__":
