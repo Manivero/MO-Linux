@@ -52,14 +52,14 @@ bench:
 shellcheck:
 	@if ! command -v shellcheck >/dev/null 2>&1; then \
 	  echo "shellcheck: SKIPPED (not installed; install for full linting)"; \
-	  exit 0; \
+	else \
+	  echo "==> shellcheck on scripts/"; \
+	  shellcheck $(SCRIPTS)/host-version-check.sh \
+	              $(SCRIPTS)/lib/lfs-safety.sh \
+	              $(SCRIPTS)/bench/idle-ram.sh \
+	              $(SCRIPTS)/bench/boot-time.sh \
+	              $(SCRIPTS)/bench/disk-io.sh; \
 	fi
-	@echo "==> shellcheck on scripts/"
-	@shellcheck $(SCRIPTS)/host-version-check.sh \
-	            $(SCRIPTS)/lib/lfs-safety.sh \
-	            $(SCRIPTS)/bench/idle-ram.sh \
-	            $(SCRIPTS)/bench/boot-time.sh \
-	            $(SCRIPTS)/bench/disk-io.sh
 
 sources-verify:
 	@echo "==> sources-verify (HEAD checks)"

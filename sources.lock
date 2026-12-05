@@ -382,16 +382,16 @@ name = "tar-acl_fix";              version = "1.35";   url = "https://www.linuxf
 #    passed. An archive whose signature is missing, BAD, or made by an
 #    unexpected signer is deleted and S2 stops.
 # 2. PGP signature verification for the kernel (mandatory, PHASE2_PLAN.md §2 S2):
-#    fetch linux-6.18.65.tar.sign together with linux-6.18.65.tar.xz; take the
+#    fetch linux-6.18.66.tar.sign together with linux-6.18.66.tar.xz; take the
 #    trusted fingerprint from https://www.kernel.org/category/signatures.html
 #    (Greg Kroah-Hartman 647F 2865 4894 E3BD 4571 99BE 38DB BDC8 6092 693E or
 #    Sasha Levin E27E 5D8A 3403 A2EF 6687 3BBC DEA6 6FF7 9777 2CDC for stable
 #    releases); gpg --locate-keys <signer>; gpg --fingerprint must equal the
 #    trusted value; the .tar.sign is made over the uncompressed .tar (never over
-#    .tar.xz), so verify with: xz -cd linux-6.18.65.tar.xz | gpg --verify
-#    linux-6.18.65.tar.sign -  → «Good signature» required (the warning «This
+#    .tar.xz), so verify with: xz -cd linux-6.18.66.tar.xz | gpg --verify
+#    linux-6.18.66.tar.sign -  → «Good signature» required (the warning «This
 #    key is not certified with a trusted signature!» is expected — trust comes
-#    from the fingerprint comparison). Then sha256sum linux-6.18.65.tar.xz is
+#    from the fingerprint comparison). Then sha256sum linux-6.18.66.tar.xz is
 #    recorded above and the whole output goes to /mnt/lfs/build-logs/S2/.
 # 3. The LFS book itself does not publish a single machine-readable manifest of
 #    source checksums. Per-package checksums are listed individually on each

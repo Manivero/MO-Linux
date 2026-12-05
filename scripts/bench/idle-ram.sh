@@ -76,10 +76,9 @@ sleep "$SETTLE"
   else
     echo "systemd is not PID 1 on this host ($(ps -p 1 -o comm= 2>/dev/null | tr -d ' ')); skipped"
   fi
+  echo ""
+  echo "## Summary numbers"
 } >> "$OUT"
-
-echo "" >> "$OUT"
-echo "## Summary numbers" >> "$OUT"
 MEM_TOTAL=$(awk '/^MemTotal:/     {print $2}' /proc/meminfo)
 MEM_AVAIL=$(awk '/^MemAvailable:/  {print $2}' /proc/meminfo)
 MEM_FREE=$(awk  '/^MemFree:/      {print $2}' /proc/meminfo)
