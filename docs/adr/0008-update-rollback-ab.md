@@ -8,7 +8,7 @@
 
 ## Context
 
-Sign-off Phase 0 (2026-10-31), Q1: владельцем утверждена базовая линия (ext4, systemd, GRUB, …), но A/B-архитектура обновлений НЕ утверждена. Phase 1 исследовала 6 осей владельца: A/B root filesystem; Rollback strategy; Atomic updates; Disk space overhead; Совместимость со старыми HDD/SSD; Recovery после прерванных обновлений.
+Уточнение 2026-11-29 (внесено по отдельному разрешению владельца; поля Status и Decision этого ADR не менялись): прежняя формулировка «Sign-off Phase 0 (2026-10-31), Q1: владельцем утверждена базовая линия (ext4, systemd, GRUB, …)» была недостоверной — прямой записи об ответе владельца на вопрос Q1 (2026-10-31) в репозитории нет (доказательная таблица: IMPLEMENTATION_LOG.md, запись 2026-11-29); записи самого агента не используются как доказательство решения владельца. Базовая линия (ext4, systemd, GRUB, …) остаётся предварительной (provisional), ADR-0001..0006 — «Proposed (pending owner approval)». A/B-архитектура обновлений НЕ утверждена (без изменений). Phase 1 исследовала 6 осей владельца: A/B root filesystem; Rollback strategy; Atomic updates; Disk space overhead; Совместимость со старыми HDD/SSD; Recovery после прерванных обновлений.
 
 Phase 1 technical review (2026-10-31): ADR-0008 расширен с §4.7–§4.11 (GRUB env block ограничения; boot entry switch ≠ atomic update; shared /boot layout; disk budget 64 GB threshold; failure testing FT-1…FT-6).
 

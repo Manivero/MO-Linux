@@ -23,7 +23,7 @@
 | Phase 2 (S2) | L1 | sources SHA256 verification | sources.lock updated |
 | Phase 2 (S3) | L1+L2 | temp toolchain compiles; $LFS_TGT-gcc hello.c | Verified Build |
 | Phase 2 (S4) | L1+L2 | ~70 LFS packages compile; rebuild diff = 0 | Verified Build |
-| Phase 2 (S5) | L1 | kernel 6.18.59 builds; file vmlinuz-* OK | Verified Build |
+| Phase 2 (S5) | L1 | kernel 6.18.66 builds; file vmlinuz-* OK | Verified Build |
 | Phase 2 (S6) | L1 | initramfs generates; GRUB installs on virtual disk | Verified Build |
 | Phase 2 (S7) | L3 | QEMU boot to login (BIOS; UEFI опц.) | Verified QEMU |
 | Phase 2 (S8) | L3 | 10 checks: console, CPU, RAM, disk, systemd, journal | Verified QEMU |
@@ -52,7 +52,7 @@
 | `scripts/host-version-check.sh` | LFS-required tools presence | S0 (Phase 2) |
 | `scripts/lib/lfs-safety.sh --self-test` | lfs-safety library | S0 (Phase 2) |
 | `scripts/adr-lint.py` | ADR structure | ongoing |
-| `scripts/sources-verify.py` | sources.lock URLs | S0 (Phase 2) |
+| `scripts/sources-verify.py` (+ `scripts/test_sources_verify.py`) | manifest URLs: HEAD primary, GET Range bytes=0-0 fallback; 206 → GET_RANGE_OK, 200 при проигнорированном Range → GET_OK_RANGE_IGNORED (отдельный статус, не смешивается), 4xx/5xx обоими методами → HTTP_ERROR, сетевой отказ → UNREACHABLE; redirect-ы следуются; тело ответа никогда не читается; rev. 5.2 (F1): manifest record = артефакт, alt_url — отдельная проба ТОГО ЖЕ артефакта; агрегация OK / OK_FALLBACK (primary down, alternate OK — не FAIL) / FAIL (оба URL down) / SKIP; `Summary (URL probes)` и `Artifacts: records=…` раздельно; exit codes 0/1/2 по артефактам | S0 (Phase 2); self-tests — 25 кейсов на локальных HTTP-серверах, без внешних запросов |
 | `scripts/disk-budget.py` | disk budget calculations | ADR-0008 gate G6 |
 | `scripts/bench/idle-ram.sh` | idle RAM | Phase 5 |
 | `scripts/bench/boot-time.sh` | boot time | Phase 5 |

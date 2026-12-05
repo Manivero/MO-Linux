@@ -1,11 +1,11 @@
 # BUILD_SYSTEM — спецификация сборки LFS
 
 Статус: **Implemented** (спецификация; рекреирован 2026-10-31 после recycle песочницы).
-Связанные решения: ADR-0009 (Build VM, Accepted), ADR-0006 (kernel line, Accepted), ADR-0001..0006 (базовая линия, Accepted), ADR-0007 (package manager, Deferred), ADR-0008 (A/B, Proposed — НЕ реализуется до утверждения).
+Связанные решения: ADR-0009 (Build VM, Accepted), ADR-0006 (kernel line, Proposed (pending owner approval); версия ядра 6.18.65 утверждена владельцем 2026-11-29 как baseline Phase 2 S5; re-pin 6.18.65 → 6.18.66 по указанию владельца 2026-12-03 — policy/ветка 6.18.y не менялись), ADR-0001..0005 (базовая линия, Proposed — принятие владельцем в репозитории не зафиксировано, уточнение 2026-11-29; не объявляются Accepted задним числом), ADR-0007 (package manager, Deferred), ADR-0008 (A/B, Proposed — НЕ реализуется до утверждения; Context-формулировка о sign-off Q1 исправлена 2026-11-29 по отдельному разрешению владельца).
 
 ## 1. Цель
 
-Собрать воспроизводимую базовую Linux-систему LFS 13.1-systemd с собственным ядром Linux 6.18.59 LTS, готовую к загрузке в QEMU (Phase 2). Сборка выполняется в permanent Build VM (ADR-0009) пользователем `lfs` (без sudo).
+Собрать воспроизводимую базовую Linux-систему LFS 13.1-systemd с собственным ядром Linux 6.18.66 LTS, готовую к загрузке в QEMU (Phase 2). Сборка выполняется в permanent Build VM (ADR-0009) пользователем `lfs` (без sudo).
 
 ## 2. Роли и изоляция
 
@@ -19,9 +19,12 @@
 
 ## 3. Источники и контрольные суммы
 
-- `sources.lock` — манифест: linux-6.18.59.tar.xz + 13 LFS пакетов + 8 патчей.
-- URL verified (HEAD-check) в Phase 0.
-- SHA256 = UNVERIFIED до S2; вычисляются при первом скачивании на VM; обновляются в `sources.lock`.
+- `sources.lock` — манифест: linux-6.18.66.tar.xz + tar.sign + 14 LFS пинов + 11 security-override пакетов + 8 патчей = 34 записи (count fixed 2026-11-26: было указано 13; overrides: 8 добавлены 2026-11-29 round 2, expat обновлён + libffi/pkgconf/shadow добавлены 2026-12-03 round 3).
+- `sources-full.lock` — манифест остальных 60 пакетов главы 3 (name/version/url/md5 из живой страницы 13.1, sha256 при S2). Суммарно `sources.lock` (26 sources) + `sources-full.lock` (60) контролируют 85/86 позиций главы 3 + отдельную позицию собственного kernel baseline (book kernel 7.1.8 исключён по AUDIT-001) + все 8 патчей — 100% фактически собираемых источников базовой сборки; дублей нет; source coverage считается полным только в этом смысле.
+- URL verified (HEAD-check) в Phase 0. HTTP 200 подтверждает только доступность, не подлинность.
+- **Подлинность tarball ядра (обязательно, требование владельца 2026-11-29; сохранено при re-pin 2026-12-03):** `linux-6.18.66.tar.xz` принимается в `/mnt/lfs/sources/` только после GPG-проверки detached-подписи `linux-6.18.66.tar.sign` — fingerprint подписанта сверяется с опубликованным на `https://www.kernel.org/category/signatures.html` (Greg Kroah-Hartman `647F 2865 4894 E3BD 4571 99BE 38DB BDC8 6092 693E` / Sasha Levin `E27E 5D8A 3403 A2EF 6687 3BBC DEA6 6FF7 9777 2CDC`), `xz -cd linux-6.18.66.tar.xz | gpg --verify linux-6.18.66.tar.sign -` должен дать «Good signature»; BAD signature или иной подписант — STOP. Пошаговая процедура и формат записи — `PHASE2_PLAN.md` §2 S2.
+- SHA256 = UNVERIFIED до S2; вычисляются при первом скачивании на VM (для ядра — только после успешной GPG-проверки); обновляются в `sources.lock`; результаты фиксируются в `/mnt/lfs/build-logs/S2/`.
+- LFS-пакеты: при S2 MD5 скачанных архивов сверяются с книгой-источником записи (13.1 — для `sources-full.lock` и исходных пинов; r13.1-44 — для security overrides и glibc patch `-5`); для версий, отклоняющихся от книги 13.1 (security overrides по решению владельца 2026-11-29: glibc patch `-5`, openssl `4.0.3`, восемь override-пакетов), обязателен второй канал проверки (подпись или хеш upstream); критерии, диспозиции и статусы (REVIEWED / REMEDIATION PLANNED / BUILD VERIFIED / RELEASE APPROVED) — `SECURITY_ADVISORIES.md` §3–§4, §7. Патчи glibc применяются строго: в порядке книги r13.1-44 (`glibc-fhs-1.patch`, затем `glibc-2.44-upstream_fixes-5.patch`), dry-run на чистом дереве, без reject'ов И без fuzz.
 - Fallback зеркало: mirrors.kernel.org/gnu/ (если ftpmirror.gnu.org недоступен).
 
 ## 4. Стадии S0–S8 (сводка)
