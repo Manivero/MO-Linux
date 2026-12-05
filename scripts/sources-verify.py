@@ -96,7 +96,16 @@ def _request(url: str, method: str, rng: bool, timeout: int):
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return _final_code(resp), None
     except urllib.error.HTTPError as e:
-        return e.code, None
+        # The error answer (403/404/any 4xx-5xx) carries a real HTTPResponse
+        # over an open socket. The body is never read (no full download), but
+        # the response object MUST be closed on every path — it is a
+        # tempfile._TemporaryFileWrapper subclass, so an unclosed one makes
+        # the GC emit "Implicitly cleaning up HTTPError ...". The finally
+        # guarantees the close even if the return path is interrupted.
+        try:
+            return e.code, None
+        finally:
+            e.close()
     except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
         reason = getattr(e, "reason", e)
         return None, f"{type(e).__name__}: {reason}"

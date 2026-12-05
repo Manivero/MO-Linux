@@ -87,8 +87,10 @@ ver_ge() {
   a="$(echo "$a" | grep -oE '^[0-9]+(\.[0-9]+)*' || echo 0)"
   b="$(echo "$b" | grep -oE '^[0-9]+(\.[0-9]+)*' || echo 0)"
   if [[ "$a" == "$b" ]]; then return 0; fi
-  local IFS=.
-  local i a_arr=($a) b_arr=($b)
+  local i
+  local -a a_arr b_arr
+  IFS=. read -r -a a_arr <<< "$a"
+  IFS=. read -r -a b_arr <<< "$b"
   for ((i=0; i<${#a_arr[@]} || i<${#b_arr[@]}; i++)); do
     local av=${a_arr[i]:-0}
     local bv=${b_arr[i]:-0}
@@ -106,10 +108,10 @@ get_version() {
   local out
   # Map package names to representative commands for `command -v` / `--version`.
   case "$tool" in
-    binutils)   tool=ld ;;
-    coreutils)  tool=ls ;;
-    diffutils)  tool=diff ;;
-    findutils)  tool=find ;;
+    binutils)   tool="ld" ;;
+    coreutils)  tool="ls" ;;
+    diffutils)  tool="diff" ;;
+    findutils)  tool="find" ;;
   esac
   if ! command -v "$tool" >/dev/null 2>&1; then
     echo "MISSING"
@@ -177,11 +179,13 @@ for entry in "${LFS_HOST_REQUIREMENTS[@]}"; do
   results+=("{\"tool\":\"$tool\",\"required\":\"$required\",\"installed\":\"$installed\",\"status\":\"$status\"}")
 done
 
-echo "" >> "$OUT_FILE"
-echo "## Additional tools we will need in later phases" >> "$OUT_FILE"
-echo "" >> "$OUT_FILE"
-printf "%-22s %-12s\n" "TOOL" "STATUS" >> "$OUT_FILE"
-printf "%-22s %-12s\n" "----" "------" >> "$OUT_FILE"
+{
+  echo ""
+  echo "## Additional tools we will need in later phases"
+  echo ""
+  printf "%-22s %-12s\n" "TOOL" "STATUS"
+  printf "%-22s %-12s\n" "----" "------"
+} >> "$OUT_FILE"
 extra_results=()
 for tool in "${EXTRA_TOOLS[@]}"; do
   status="$(check_extra "$tool")"
@@ -193,17 +197,21 @@ status="$(check_fio)"
 printf "%-22s %-12s\n" "fio (disk bench)" "$status" >> "$OUT_FILE"
 extra_results+=("{\"tool\":\"fio (disk bench)\",\"status\":\"$status\"}")
 
-echo "" >> "$OUT_FILE"
-echo "## Summary" >> "$OUT_FILE"
-echo "LFS-required failures: $fail_count" >> "$OUT_FILE"
-echo "LFS-required missing: $missing_count" >> "$OUT_FILE"
+{
+  echo ""
+  echo "## Summary"
+  echo "LFS-required failures: $fail_count"
+  echo "LFS-required missing: $missing_count"
+} >> "$OUT_FILE"
 
 if [[ $OUTPUT_JSON -eq 1 ]]; then
-  printf '{"timestamp":"%s","host":"%s","lfs_requirements":[' "$TS" "$(uname -sr)" >> "$OUT_FILE.json"
-  printf '%s' "$(IFS=,; echo "${results[*]}")" >> "$OUT_FILE.json"
-  printf '],"extra_tools":[' >> "$OUT_FILE.json"
-  printf '%s' "$(IFS=,; echo "${extra_results[*]}")" >> "$OUT_FILE.json"
-  printf '],"failures":%d,"missing":%d}\n' "$fail_count" "$missing_count" >> "$OUT_FILE.json"
+  {
+    printf '{"timestamp":"%s","host":"%s","lfs_requirements":[' "$TS" "$(uname -sr)"
+    printf '%s' "$(IFS=,; echo "${results[*]}")"
+    printf '],"extra_tools":['
+    printf '%s' "$(IFS=,; echo "${extra_results[*]}")"
+    printf '],"failures":%d,"missing":%d}\n' "$fail_count" "$missing_count"
+  } >> "$OUT_FILE.json"
   cat "$OUT_FILE.json"
 else
   cat "$OUT_FILE"

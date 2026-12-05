@@ -143,6 +143,7 @@ def start_server(mode, handler=_Handler):
     srv = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     srv.mode = mode
     t = threading.Thread(target=srv.serve_forever, daemon=True)
+    srv.serve_thread = t  # kept so tearDownClass can join the background thread
     t.start()
     return srv
 
@@ -205,7 +206,11 @@ class SourcesVerifyTests(unittest.TestCase):
     def tearDownClass(cls):
         for s in (cls.normal, cls.blocker, cls.ignorer, cls.gone,
                   cls.forbidden, cls.redirector, cls.keepalive):
-            s.shutdown()
+            s.shutdown()                    # stop the serve_forever loop
+            s.server_close()                # close the listening socket — without
+                                            # this, the socket object is collected
+                                            # un-closed at exit ("unclosed socket")
+            s.serve_thread.join(timeout=5)  # background thread finished
 
     def run_main(self, urls):
         lock = write_lock(urls)
